@@ -3,11 +3,9 @@ package com.trexolab.notiq.vault.autofill
 import android.app.assist.AssistStructure
 import android.os.Build
 import android.text.InputType
-import android.util.Log
 import android.view.View
 import android.view.autofill.AutofillId
 import androidx.annotation.RequiresApi
-import com.trexolab.notiq.vault.BuildConfig
 
 /**
  * The username and password boxes on the screen being filled. `unknown` is the focused box of an app that says nothing
@@ -31,10 +29,6 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
     fun walk(node: AssistStructure.ViewNode, depth: Int) {
         if (++seen > MAX_NODES || depth > MAX_DEPTH) return
         val id = node.autofillId
-        // Debug builds only, to see why a form wasn't recognised: what a box says about itself, never what is in it.
-        if (BuildConfig.DEBUG && id != null && node.autofillType != View.AUTOFILL_TYPE_NONE) {
-            Log.d("NotiqFill", "box type=${node.autofillType} input=${node.inputType} hints=${node.autofillHints?.toList()} hint=${node.hint} name=${node.idEntry} class=${node.className}")
-        }
         if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
             if (node.isFocused && saysNothing(node)) unknown = id
             when (kindOf(node)) {

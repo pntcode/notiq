@@ -440,20 +440,27 @@ pub struct LoginChoice {
     pub username: String,
 }
 
+/// Every login, by title.
+pub fn logins(db: &Db) -> Vec<LoginChoice> {
+    logins_where(db, |_| true)
+}
+
 /// The logins saved for this page, by title.
 pub fn logins_for(db: &Db, page: &crate::site::Page) -> Vec<LoginChoice> {
+    logins_where(db, |v| {
+        let extra = v.get("urls").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).take(20);
+        std::iter::once(plain(v, "url").as_str()).chain(extra).any(|u| page.matches(u))
+    })
+}
+
+fn logins_where(db: &Db, keep: impl Fn(&Value) -> bool) -> Vec<LoginChoice> {
     let mut out: Vec<LoginChoice> = db
         .entries
         .values()
         .filter(|e| e.is_live() && !e.dir && e.ext == "login")
         .filter_map(|e| {
             let v = json_of(e)?;
-            let extra = v.get("urls").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).take(20);
-            std::iter::once(plain(&v, "url").as_str()).chain(extra).any(|u| page.matches(u)).then(|| LoginChoice {
-                id: e.id.clone(),
-                title: split_path(&e.path).1,
-                username: plain(&v, "username"),
-            })
+            keep(&v).then(|| LoginChoice { id: e.id.clone(), title: split_path(&e.path).1, username: plain(&v, "username") })
         })
         .collect();
     out.sort_by(|a, b| a.title.to_lowercase().cmp(&b.title.to_lowercase()).then_with(|| a.id.cmp(&b.id)));

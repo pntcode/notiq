@@ -1,68 +1,240 @@
 package com.trexolab.notiq.vault.autofill
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.service.autofill.Dataset
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.Base64
+import android.view.View
 import android.view.WindowManager
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillManager
 import android.view.autofill.AutofillValue
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.annotation.RequiresApi
-import com.trexolab.notiq.vault.BuildConfig
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import com.trexolab.notiq.vault.VaultKeyStore
+import org.json.JSONArray
+import org.json.JSONObject
+import java.nio.CharBuffer
+import kotlin.concurrent.thread
 
 /**
- * Step 0 test screen: shows that the Rust core answers here and fills made-up text. No unlock and no vault data yet,
- * so it does that in a debug build only.
+ * Unlock, pick a login, fill. Nothing is chosen for the person: every login is listed and they tap one. The vault is
+ * open only while this screen is in front, and nothing here logs or keeps what passes through.
  */
 @RequiresApi(Build.VERSION_CODES.O)
-class AutofillActivity : Activity() {
+class AutofillActivity : FragmentActivity() {
+    private class Login(val id: String, val title: String, val username: String) {
+        override fun toString() = if (username.isEmpty()) title else "$title\n$username"
+    }
+
+    private lateinit var screen: LinearLayout
+    private var busy = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (!BuildConfig.DEBUG) return finish()
-
-        val core = try {
-            if (Core.hasCopy(dataDir.absolutePath)) "Rust core: chal raha hai, vault copy mili"
-            else "Rust core: chal raha hai, vault copy nahi hai"
-        } catch (e: Throwable) {
-            "Rust core load nahi hua (" + e.javaClass.simpleName + ")"
-        }
-        val screen = LinearLayout(this).apply {
+        screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 48, 48, 48)
+            fitsSystemWindows = true
             filterTouchesWhenObscured = true
-        }
-        screen.addView(TextView(this).apply { text = core + "\n\nApp: " + intent.getStringExtra(APP) })
-        fun button(label: String, onTap: () -> Unit) = screen.addView(Button(this).apply {
-            text = label
-            filterTouchesWhenObscured = true
-            setOnClickListener { onTap() }
-        })
-        val unknown = idExtra(UNKNOWN)
-        if (unknown == null) {
-            button("Test text bharo") { fill(listOfNotNull(idExtra(USERNAME)?.to(TEST_USER), idExtra(PASSWORD)?.to(TEST_PASSWORD))) }
-        } else {
-            // The app doesn't say what this box is for.
-            button("Test username bharo") { fill(listOf(unknown to TEST_USER)) }
-            button("Test password bharo") { fill(listOf(unknown to TEST_PASSWORD)) }
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         }
         setContentView(screen)
+
+        val info = try {
+            Core.start(dataDir.absolutePath)?.let(::JSONObject)
+        } catch (e: Throwable) {
+            null
+        }
+        if (info == null) return message("Notiq couldn't be opened here.")
+        if (!info.getBoolean("hasCopy")) return message("Open Notiq and get your vault onto this phone first.")
+        passwordScreen(info.optLong("waitS"))
+        if (savedInstanceState == null && !info.isNull("iv")) fingerprint(info.getString("iv"), info.getString("data"))
     }
 
-    private fun fill(values: List<Pair<AutofillId, String>>) {
+    /** Leaving the screen locks. (The fingerprint prompt doesn't leave it.) */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) {
+            Core.lock()
+            finish()
+        }
+    }
+
+    private fun header() {
+        screen.removeAllViews()
+        // Which app is asking: the name it shows can be anything, so the package is shown with it.
+        val asking = intent.getStringExtra(APP).orEmpty()
+        val name = try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(asking, 0)).toString()
+        } catch (e: Exception) {
+            ""
+        }
+        screen.addView(TextView(this).apply {
+            text = "Filling into: $name\n$asking\n\nNotiq doesn't check this app. Choose a login only if it is the right one."
+        })
+    }
+
+    private fun message(text: String) {
+        header()
+        screen.addView(TextView(this).apply { this.text = "\n$text" })
+    }
+
+    private fun button(label: String, onTap: () -> Unit) = Button(this).apply {
+        text = label
+        filterTouchesWhenObscured = true
+        setOnClickListener { onTap() }
+        screen.addView(this)
+    }
+
+    private fun passwordScreen(waitS: Long) {
+        header()
+        val field = EditText(this).apply {
+            hint = "Master password"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        val note = TextView(this).apply { if (waitS > 0) text = "Wait $waitS seconds, then try again." }
+        screen.addView(field)
+        button("Unlock") {
+            val typed = field.text
+            if (busy || typed.isEmpty()) return@button
+            val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(typed))
+            val password = ByteArray(encoded.remaining()).also { encoded.get(it) }
+            if (encoded.hasArray()) encoded.array().fill(0)
+            typed.clear()
+            note.text = "Unlocking…"
+            open(password, note) { Core.unlockPassword(it) }
+        }
+        screen.addView(note)
+    }
+
+    /** Off the main thread: the password check is slow on purpose. The secret is wiped afterwards. */
+    private fun open(secret: ByteArray, note: TextView, unlock: (ByteArray) -> String?) {
+        busy = true
+        thread {
+            val result = try {
+                unlock(secret)
+            } catch (e: Throwable) {
+                null
+            } finally {
+                secret.fill(0)
+            }
+            runOnUiThread {
+                busy = false
+                if (isFinishing) {
+                    Core.lock()
+                    return@runOnUiThread
+                }
+                when {
+                    result == "" -> list()
+                    result == "wrong" -> note.text = "Wrong password."
+                    result?.startsWith("wait:") == true -> note.text = "Wait ${result.substring(5)} seconds, then try again."
+                    else -> note.text = "Couldn't unlock. Open Notiq and try there."
+                }
+            }
+        }
+    }
+
+    private fun fingerprint(iv: String, data: String) {
+        val strong = BiometricManager.Authenticators.BIOMETRIC_STRONG
+        // A key that no longer works is left for the app to clear: this screen changes nothing.
+        val cipher = VaultKeyStore.openCipher(iv) ?: return
+        val note = TextView(this)
+        val callback = object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                val key = try {
+                    result.cryptoObject!!.cipher!!.doFinal(Base64.decode(data, Base64.NO_WRAP))
+                } catch (e: Exception) {
+                    return
+                }
+                screen.addView(note)
+                open(key, note) { Core.unlockKey(it) }
+            }
+        }
+        val prompt = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Unlock Notiq")
+            .setNegativeButtonText("Use master password")
+            .setAllowedAuthenticators(strong)
+            .setConfirmationRequired(false)
+            .build()
+        BiometricPrompt(this, ContextCompat.getMainExecutor(this), callback).authenticate(prompt, BiometricPrompt.CryptoObject(cipher))
+    }
+
+    private fun list() {
+        val json = Core.logins() ?: return message("Couldn't read the vault.")
+        val rows = JSONArray(json)
+        val all = (0 until rows.length()).map { rows.getJSONObject(it).let { r -> Login(r.getString("id"), r.getString("title"), r.getString("username")) } }
+        header()
+        if (all.isEmpty()) return screen.addView(TextView(this).apply { text = "\nThere are no logins in this vault." })
+        val shown = ArrayList(all)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown)
+        val search = EditText(this).apply {
+            hint = "Search"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val wanted = s.toString().trim()
+                shown.clear()
+                shown.addAll(all.filter { it.title.contains(wanted, true) || it.username.contains(wanted, true) })
+                adapter.notifyDataSetChanged()
+            }
+        })
+        screen.addView(search)
+        screen.addView(ListView(this).apply {
+            this.adapter = adapter
+            filterTouchesWhenObscured = true
+            setOnItemClickListener { _, _, at, _ -> chosen(shown[at]) }
+        })
+    }
+
+    private fun chosen(login: Login) {
+        val unknown = idExtra(UNKNOWN)
+        if (unknown == null) {
+            fill(listOfNotNull(idExtra(USERNAME)?.to("username"), idExtra(PASSWORD)?.to("password")), login)
+            return
+        }
+        // The app doesn't say what this box is for.
+        header()
+        screen.addView(TextView(this).apply { text = "\n$login\n\nWhat goes in this box?" })
+        button("Fill username") { fill(listOf(unknown to "username"), login) }
+        button("Fill password") { fill(listOf(unknown to "password"), login) }
+    }
+
+    private fun fill(boxes: List<Pair<AutofillId, String>>, login: Login) {
         val row = RemoteViews(packageName, android.R.layout.simple_list_item_1)
-        row.setTextViewText(android.R.id.text1, "Notiq test")
+        row.setTextViewText(android.R.id.text1, "Notiq")
+        var filled = 0
         @Suppress("DEPRECATION")
-        val dataset = Dataset.Builder(row).apply {
-            values.forEach { (id, value) -> setValue(id, AutofillValue.forText(value)) }
-        }.build()
-        setResult(RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset))
+        val dataset = Dataset.Builder(row)
+        for ((id, field) in boxes) {
+            val bytes = Core.value(login.id, field) ?: continue
+            if (bytes.isNotEmpty()) {
+                @Suppress("DEPRECATION")
+                dataset.setValue(id, AutofillValue.forText(String(bytes, Charsets.UTF_8)))
+                filled++
+            }
+            bytes.fill(0)
+        }
+        if (filled > 0) setResult(RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset.build()))
+        Core.lock()
         finish()
     }
 
@@ -74,7 +246,5 @@ class AutofillActivity : Activity() {
         const val USERNAME = "notiq.username"
         const val PASSWORD = "notiq.password"
         const val UNKNOWN = "notiq.unknown"
-        private const val TEST_USER = "notiq-test-user"
-        private const val TEST_PASSWORD = "notiq-test-password"
     }
 }

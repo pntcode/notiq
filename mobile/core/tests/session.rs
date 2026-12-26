@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use async_trait::async_trait;
+use notiq_core::autofill::Autofill;
 use notiq_core::drive::Cloud;
 use notiq_core::session::{find_vault, AppError, Moment, VaultApp};
 use notiq_core::settings::Settings;
@@ -572,3 +573,61 @@ async fn website_icons_are_off_until_turned_on_sealed_on_the_phone_and_gone_when
     assert!(!file.exists(), "disconnecting removes them");
     assert!(!app.settings().site_icons, "and the switch is off for the next vault");
 }
+
+/// A phone whose copy holds one login and one note.
+async fn with_a_login() -> (Pc, PathBuf) {
+    let mut pc = Pc::new();
+    pc.generation += 1;
+    let mut db = Db::new();
+    db.device = A.into();
+    db.put("Mail.nqv", "login", r#"{"username":"me","password":"PLAINTEXT-MARKER-91f3","url":"example.com"}"#).unwrap();
+    db.put("note.nqv", "md", "dear diary").unwrap();
+    let snap = seal::new_snapshot(A, "PC", now_ms(), pc.generation, db);
+    pc.store.set(&seal::device_object(A), seal::seal_snapshot(&pc.keys(), &snap).unwrap());
+    let d = dir();
+    let mut app = VaultApp::new(d.clone());
+    assert_eq!(refresh(&mut app, &pc, Some(&pc.password)).await, Ok(2));
+    (pc, d)
+}
+
+#[tokio::test]
+async fn autofill_gives_nothing_locked_and_only_logins_unlocked_without_rewriting_the_copy() {
+    let (pc, d) = with_a_login().await;
+    let mut fill = Autofill::new(d.clone());
+    assert_eq!(fill.logins(), Err(AppError::Locked));
+    assert!(fill.value("anything", "password").is_err());
+
+    let before = copy_bytes(&d);
+    // Hours later, when the app itself would write the time down.
+    fill.unlock_password(&pc.password, now_ms() + 3 * 3_600_000).unwrap();
+    let logins = fill.logins().unwrap();
+    assert_eq!(logins.iter().map(|l| (l.title.as_str(), l.username.as_str())).collect::<Vec<_>>(), [("Mail", "me")]);
+    assert_eq!(fill.value(&logins[0].id, "password").unwrap().as_str(), MARKER);
+    assert!(fill.value(&logins[0].id, "url").is_err(), "only the username and password");
+    assert_eq!(copy_bytes(&d), before);
+
+    let mut app = VaultApp::new(d);
+    app.unlock(&pc.password, now_ms()).unwrap();
+    let note = app.items().unwrap().into_iter().find(|i| i.title == "note.md" || i.kind == "md").unwrap().id;
+    assert!(fill.value(&note, "password").is_err() && fill.value(&note, "username").is_err(), "only logins");
+}
+
+#[tokio::test]
+async fn wrong_passwords_in_autofill_make_the_app_wait_too() {
+    let (pc, d) = with_a_login().await;
+    let mut fill = Autofill::new(d.clone());
+    let now = now_ms();
+    let mut waited = false;
+    for _ in 0..10 {
+        match fill.unlock_password("wrong", now) {
+            Err(AppError::Wait(_)) => {
+                waited = true;
+                break;
+            }
+            other => assert_eq!(other, Err(AppError::WrongPassword)),
+        }
+    }
+    assert!(waited);
+    assert!(matches!(VaultApp::new(d).unlock(&pc.password, now), Err(AppError::Wait(_))));
+}
+

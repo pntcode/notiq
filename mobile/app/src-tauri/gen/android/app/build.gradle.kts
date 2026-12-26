@@ -22,6 +22,8 @@ android {
         applicationId = "com.trexolab.notiq.vault"
         minSdk = 24
         targetSdk = 37
+        // The autofill service is off in release builds until the whole feature has had its security review.
+        resValue("bool", "autofill_ready", "false")
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
@@ -29,6 +31,7 @@ android {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
+            resValue("bool", "autofill_ready", "true")
             // A test install beside the real app: set NOTIQ_TEST_ID_SUFFIX=.test (Drive sign-in won't work in it).
             System.getenv("NOTIQ_TEST_ID_SUFFIX")?.let { applicationIdSuffix = it }
             isJniDebuggable = true
@@ -58,6 +61,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 }
 

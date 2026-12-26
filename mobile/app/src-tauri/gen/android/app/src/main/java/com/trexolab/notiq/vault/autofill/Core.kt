@@ -6,6 +6,19 @@ object Core {
         System.loadLibrary("notiq_vault_lib")
     }
 
-    /** Whether the offline vault copy is in `dataDir`. */
-    external fun hasCopy(dataDir: String): Boolean
+    /** Starts over, locked. JSON: hasCopy, waitS, and iv/data when fingerprint unlock is set up. */
+    external fun start(dataDir: String): String?
+
+    /** "" when it opened, else "wrong", "wait:<seconds>", "nocopy", "nofinger" or "failed". */
+    external fun unlockPassword(password: ByteArray): String?
+
+    external fun unlockKey(key: ByteArray): String?
+
+    /** JSON list of id, title, username; null while locked. */
+    external fun logins(): String?
+
+    /** "username" or "password" of a login, as UTF-8. */
+    external fun value(id: String, field: String): ByteArray?
+
+    external fun lock()
 }
