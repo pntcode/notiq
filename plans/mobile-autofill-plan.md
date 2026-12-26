@@ -105,3 +105,12 @@ Step 0 sabse zaroori hai: abhi Rust sirf Tauri ki screen ke through chalta hai. 
 1. Apps me fill: haath se chunna (mera sujhav), ya version 1 me sirf browser?
 2. Fingerprint band ho to master password autofill screen par type karne dein (mera sujhav), ya pehle app kholne ko kahein?
 3. Shuru me kaunse browser chahiye? Mera sujhav: Chrome, Firefox, Brave, Edge.
+
+## 10. Step 0 ke nateeje (26 December 2026)
+
+Phone: POCO (Xiaomi), test install `com.trexolab.notiq.vault.test`, debug build.
+
+- Chrome me "Unlock Notiq" dikha aur test username, password bhar gaye.
+- App recent apps se band karne ke baad bhi autofill screen se Rust core chala (user ne pushti ki).
+- **Baaki:** kisi native app ke login par abhi check nahi hua.
+- Test app me Google Drive sign-in nahi hota (alag package name). Asli vault wale test ke liye Step 2 me iska hal chahiye.
