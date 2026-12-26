@@ -604,6 +604,8 @@ async fn autofill_gives_nothing_locked_and_only_logins_unlocked_without_rewritin
     assert_eq!(logins.iter().map(|l| (l.title.as_str(), l.username.as_str())).collect::<Vec<_>>(), [("Mail", "me")]);
     assert_eq!(fill.value(&logins[0].id, "password").unwrap().as_str(), MARKER);
     assert!(fill.value(&logins[0].id, "url").is_err(), "only the username and password");
+    assert_eq!(fill.logins_for("example.com").unwrap(), logins);
+    assert!(fill.logins_for("evil.com").unwrap().is_empty());
     assert_eq!(copy_bytes(&d), before);
 
     let mut app = VaultApp::new(d);

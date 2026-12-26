@@ -81,11 +81,15 @@ pub extern "system" fn Java_com_trexolab_notiq_vault_autofill_Core_unlockKey<'a>
     guard(std::ptr::null_mut(), move || unlock(&mut env, &key, |fill, key| fill.unlock_key(key, now_ms())))
 }
 
-/// The logins as JSON (id, title, username), or null while locked.
+/// The logins of a website (all for a null domain) as JSON (id, title, username), or null while locked.
 #[no_mangle]
-pub extern "system" fn Java_com_trexolab_notiq_vault_autofill_Core_logins<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>) -> jstring {
+pub extern "system" fn Java_com_trexolab_notiq_vault_autofill_Core_logins<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>, web_domain: JString<'a>) -> jstring {
     guard(std::ptr::null_mut(), move || {
-        let logins = session().as_ref()?.logins().ok()?;
+        let domain = if web_domain.is_null() { None } else { Some(text(&mut env, &web_domain)?) };
+        let logins = match domain {
+            Some(domain) => session().as_ref()?.logins_for(&domain).ok()?,
+            None => session().as_ref()?.logins().ok()?,
+        };
         give(&mut env, &serde_json::to_string(&logins).ok()?)
     })
 }

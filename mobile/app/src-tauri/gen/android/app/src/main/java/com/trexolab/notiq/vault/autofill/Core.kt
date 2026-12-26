@@ -14,8 +14,8 @@ object Core {
 
     external fun unlockKey(key: ByteArray): String?
 
-    /** JSON list of id, title, username; null while locked. */
-    external fun logins(): String?
+    /** JSON list of id, title, username: those of the website, or all for null. Null while locked. */
+    external fun logins(webDomain: String?): String?
 
     /** "username" or "password" of a login, as UTF-8. */
     external fun value(id: String, field: String): ByteArray?

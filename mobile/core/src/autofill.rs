@@ -46,6 +46,11 @@ impl Autofill {
         self.app.logins()
     }
 
+    /// The logins saved for a website, without their passwords.
+    pub fn logins_for(&self, web_domain: &str) -> Result<Vec<LoginChoice>, AppError> {
+        self.app.logins_for(web_domain)
+    }
+
     /// The username or password of one login. Any other entry or field is refused.
     pub fn value(&self, id: &str, field: &str) -> Result<Zeroizing<String>, AppError> {
         if !matches!(field, "username" | "password") || !self.logins()?.iter().any(|l| l.id == id) {

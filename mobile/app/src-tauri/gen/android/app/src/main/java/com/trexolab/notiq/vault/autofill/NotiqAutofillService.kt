@@ -2,6 +2,7 @@ package com.trexolab.notiq.vault.autofill
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.CancellationSignal
 import android.service.autofill.AutofillService
@@ -29,11 +30,18 @@ class NotiqAutofillService : AutofillService() {
         if (structure == null || app == null || app == packageName) return callback.onSuccess(null)
         val fields = findLoginFields(structure) ?: return callback.onSuccess(null)
 
+        // Below Android 9 a page's scheme isn't told, so nothing is matched there.
+        val browser = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && isTrustedBrowser(app) { name, certificate ->
+            packageManager.hasSigningCertificate(name, certificate, PackageManager.CERT_INPUT_SHA256)
+        }
         val intent = Intent(this, AutofillActivity::class.java)
             .putExtra(AutofillActivity.APP, app)
             .putExtra(AutofillActivity.USERNAME, fields.username)
             .putExtra(AutofillActivity.PASSWORD, fields.password)
             .putExtra(AutofillActivity.UNKNOWN, fields.unknown)
+            .putExtra(AutofillActivity.BROWSER, browser)
+            .putExtra(AutofillActivity.DOMAIN, fields.domain.takeIf { browser })
+            .putExtra(AutofillActivity.HTTPS, fields.scheme == "https")
         // Mutable: Android adds its own extras. The intent names our activity, so nothing else can receive it.
         var flags = PendingIntent.FLAG_CANCEL_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) flags = flags or PendingIntent.FLAG_MUTABLE

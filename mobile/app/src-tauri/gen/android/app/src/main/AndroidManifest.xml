@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- To check the signing certificate of the browsers autofill trusts (autofill/Browsers.kt). -->
+    <queries>
+        <package android:name="com.android.chrome" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.microsoft.emmx" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"

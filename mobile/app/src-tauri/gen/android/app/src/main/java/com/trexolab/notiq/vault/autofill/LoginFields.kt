@@ -8,47 +8,61 @@ import android.view.autofill.AutofillId
 import androidx.annotation.RequiresApi
 
 /**
- * The username and password boxes on the screen being filled. `unknown` is the focused box of an app that says nothing
- * about its boxes (Flutter apps): only the person knows which of the two goes in it.
+ * The username and password boxes on the screen being filled, all of one website (`domain` and `scheme`, null when
+ * the app names none). `unknown` is the focused box of an app that says nothing about its boxes (Flutter apps): only
+ * the person knows which of the two goes in it.
  */
-class LoginFields(val username: AutofillId?, val password: AutofillId?, val unknown: AutofillId? = null)
+internal class LoginFields<T>(val username: T?, val password: T?, val unknown: T?, val domain: String?, val scheme: String?)
+
+/** One text box as the screen describes it. */
+internal class Box<T>(val id: T, val kind: Kind, val focused: Boolean, val saysNothing: Boolean, val domain: String? = null, val scheme: String? = null)
 
 private const val MAX_NODES = 2000
 private const val MAX_DEPTH = 60
 
-@RequiresApi(Build.VERSION_CODES.O)
-fun findLoginFields(structure: AssistStructure): LoginFields? {
-    var username: AutofillId? = null
-    var password: AutofillId? = null
+/** Only the boxes of the focused box's website are filled: a frame from another site on the page gets nothing. */
+internal fun <T> pickBoxes(boxes: List<Box<T>>): LoginFields<T>? {
+    val focus = boxes.firstOrNull { it.focused } ?: boxes.firstOrNull { it.kind != Kind.TEXT } ?: return null
+    var username: T? = null
+    var password: T? = null
     // The last plain text box before the password is taken as the username when nothing says which it is.
-    var textBefore: AutofillId? = null
-    var unknown: AutofillId? = null
+    var textBefore: T? = null
+    for (box in boxes) {
+        if (box.domain != focus.domain || box.scheme != focus.scheme) continue
+        when (box.kind) {
+            Kind.PASSWORD -> if (password == null) {
+                password = box.id
+                if (username == null) username = textBefore
+            }
+            Kind.USERNAME -> if (username == null) username = box.id
+            Kind.TEXT -> textBefore = box.id
+        }
+    }
+    val unknown = if (username == null && password == null && focus.focused && focus.saysNothing) focus.id else null
+    if (username == null && password == null && unknown == null) return null
+    return LoginFields(username, password, unknown, focus.domain, focus.scheme)
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+internal fun findLoginFields(structure: AssistStructure): LoginFields<AutofillId>? {
+    val boxes = ArrayList<Box<AutofillId>>()
     var seen = 0
 
-    // Another app made this tree: its size and depth are limited.
-    fun walk(node: AssistStructure.ViewNode, depth: Int) {
+    // Another app made this tree: its size and depth are limited. A box belongs to the nearest website named above it.
+    fun walk(node: AssistStructure.ViewNode, depth: Int, domain: String?, scheme: String?) {
         if (++seen > MAX_NODES || depth > MAX_DEPTH) return
+        val own = node.webDomain?.takeIf { it.isNotEmpty() }
+        val here = own ?: domain
+        val how = if (own == null) scheme else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) node.webScheme else null
         val id = node.autofillId
         if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
-            if (node.isFocused && saysNothing(node)) unknown = id
-            when (kindOf(node)) {
-                Kind.PASSWORD -> if (password == null) {
-                    password = id
-                    if (username == null) username = textBefore
-                }
-                Kind.USERNAME -> if (username == null) username = id
-                Kind.TEXT -> textBefore = id
-            }
+            boxes.add(Box(id, kindOf(node), node.isFocused, saysNothing(node), here, how))
         }
-        for (i in 0 until node.childCount) walk(node.getChildAt(i), depth + 1)
+        for (i in 0 until node.childCount) walk(node.getChildAt(i), depth + 1, here, how)
     }
-    for (i in 0 until structure.windowNodeCount) walk(structure.getWindowNodeAt(i).rootViewNode, 0)
+    for (i in 0 until structure.windowNodeCount) walk(structure.getWindowNodeAt(i).rootViewNode, 0, null, null)
 
-    return when {
-        username != null || password != null -> LoginFields(username, password)
-        unknown != null -> LoginFields(null, null, unknown)
-        else -> null
-    }
+    return pickBoxes(boxes)
 }
 
 // A real Android text box always has an input type, and a web page's box has its HTML: a search or chat box is not
@@ -57,7 +71,7 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
 private fun saysNothing(node: AssistStructure.ViewNode) =
     node.inputType == 0 && node.htmlInfo == null && node.autofillHints.isNullOrEmpty() && node.hint == null
 
-private enum class Kind { USERNAME, PASSWORD, TEXT }
+internal enum class Kind { USERNAME, PASSWORD, TEXT }
 
 private val USERNAME_WORDS = listOf("email", "e-mail", "username", "user name")
 

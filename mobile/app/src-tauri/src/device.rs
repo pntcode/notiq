@@ -31,6 +31,12 @@ mod android {
         pub visible: bool,
     }
 
+    #[derive(serde::Deserialize)]
+    pub struct Autofill {
+        pub available: bool,
+        pub on: bool,
+    }
+
     #[derive(serde::Serialize)]
     pub struct Bars {
         pub light: bool,
@@ -77,6 +83,29 @@ pub async fn visible<R: Runtime>(_app: &AppHandle<R>) -> bool {
     }
     #[allow(unreachable_code)]
     false
+}
+
+/// Whether Notiq is the phone's autofill service; None where this build or phone has no autofill.
+pub async fn autofill_on<R: Runtime>(_app: &AppHandle<R>) -> Option<bool> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::Manager;
+        let handle = _app.state::<android::Handle<R>>();
+        let got = handle.0.run_mobile_plugin_async::<android::Autofill>("autofill", ()).await.ok()?;
+        return got.available.then_some(got.on);
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
+/// Opens Android's screen for choosing the autofill service.
+pub async fn autofill_settings<R: Runtime>(_app: &AppHandle<R>) {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::Manager;
+        let handle = _app.state::<android::Handle<R>>();
+        let _ = handle.0.run_mobile_plugin_async::<serde_json::Value>("autofillSettings", ()).await;
+    }
 }
 
 pub async fn insets<R: Runtime>(_app: &AppHandle<R>) -> Insets {

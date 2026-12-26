@@ -32,7 +32,8 @@ import java.nio.CharBuffer
 import kotlin.concurrent.thread
 
 /**
- * Unlock, pick a login, fill. Nothing is chosen for the person: every login is listed and they tap one. The vault is
+ * Unlock, pick a login, fill. Nothing is chosen for the person: they tap one, from the logins saved for the website (in
+ * a trusted browser on an https page) or, on asking, from all of them. The vault is
  * open only while this screen is in front, and nothing here logs or keeps what passes through.
  */
 @RequiresApi(Build.VERSION_CODES.O)
@@ -85,10 +86,18 @@ class AutofillActivity : FragmentActivity() {
         } catch (e: Exception) {
             ""
         }
-        screen.addView(TextView(this).apply {
-            text = "Filling into: $name\n$asking\n\nNotiq doesn't check this app. Choose a login only if it is the right one."
-        })
+        val domain = intent.getStringExtra(DOMAIN)
+        val about = when {
+            site() != null -> "Website: ${site()}\nin $name"
+            domain != null -> "Website: $domain\nin $name\n\nThis page isn't https, so Notiq doesn't match it. Choose a login only if you are sure."
+            intent.getBooleanExtra(BROWSER, false) -> "Filling into: $name\n\nThe browser didn't say which website this is. Choose a login only if it is the right one."
+            else -> "Filling into: $name\n$asking\n\nNotiq doesn't check this app or any website it shows. Choose a login only if it is the right one."
+        }
+        screen.addView(TextView(this).apply { text = about })
     }
+
+    /** The website to match: named by a trusted browser, on an https page. */
+    private fun site() = intent.getStringExtra(DOMAIN)?.takeIf { intent.getBooleanExtra(HTTPS, false) }
 
     private fun message(text: String) {
         header()
@@ -175,12 +184,20 @@ class AutofillActivity : FragmentActivity() {
         BiometricPrompt(this, ContextCompat.getMainExecutor(this), callback).authenticate(prompt, BiometricPrompt.CryptoObject(cipher))
     }
 
-    private fun list() {
-        val json = Core.logins() ?: return message("Couldn't read the vault.")
+    private fun list(everything: Boolean = false) {
+        val site = site().takeUnless { everything }
+        val json = Core.logins(site) ?: return message("Couldn't read the vault.")
         val rows = JSONArray(json)
         val all = (0 until rows.length()).map { rows.getJSONObject(it).let { r -> Login(r.getString("id"), r.getString("title"), r.getString("username")) } }
         header()
-        if (all.isEmpty()) return screen.addView(TextView(this).apply { text = "\nThere are no logins in this vault." })
+        if (site != null) {
+            if (all.isEmpty()) screen.addView(TextView(this).apply { text = "\nNo login is saved for this website." })
+            button("Show all logins") { list(everything = true) }
+            if (all.isEmpty()) return
+        } else {
+            if (site() != null) screen.addView(TextView(this).apply { text = "\nAll logins. Choose one only if it belongs to this website." })
+            if (all.isEmpty()) return screen.addView(TextView(this).apply { text = "\nThere are no logins in this vault." })
+        }
         val shown = ArrayList(all)
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown)
         val search = EditText(this).apply {
@@ -246,5 +263,8 @@ class AutofillActivity : FragmentActivity() {
         const val USERNAME = "notiq.username"
         const val PASSWORD = "notiq.password"
         const val UNKNOWN = "notiq.unknown"
+        const val BROWSER = "notiq.browser"
+        const val DOMAIN = "notiq.domain"
+        const val HTTPS = "notiq.https"
     }
 }

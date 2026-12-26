@@ -56,6 +56,8 @@ let settings = { autoLockS: 60, lockOnBackground: true, clipboardS: 30, theme: "
 let fingerprintAvailable = false;
 let leaveLockWatched = true;
 let fingerprintOn = false;
+/** null where there is no autofill. */
+let autofillOn = null;
 let refreshedMs = 0;
 let listTab = "home"; // the dock's choice: "home", "recent", "codes" or "settings"
 let codesTimer = null;
@@ -984,6 +986,7 @@ async function loadSettings() {
   if (!got) return;
   settings = got.settings;
   fingerprintAvailable = got.fingerprintAvailable;
+  autofillOn = got.autofillOn ?? null;
   leaveLockWatched = got.leaveLockWatched !== false;
   // The warning stays unless the Rust side says this is not a test build.
   const release = got.testBuild === false;
@@ -1002,6 +1005,10 @@ function drawSettings() {
   $("set-icons").setAttribute("aria-checked", String(!!settings.siteIcons));
   $("background-note").textContent = leaveLockWatched ? "Another app, home, or screen off"
     : "Android isn't reporting this on this phone. Rely on the time above and lock by hand.";
+  $("autofill-row").hidden = autofillOn === null;
+  $("set-autofill").hidden = autofillOn === true;
+  $("autofill-note").textContent = autofillOn ? "On. Change it in the phone's settings."
+    : "Fill logins after you unlock. Nothing is saved or changed.";
   $("set-finger").setAttribute("aria-checked", String(fingerprintOn));
   $("set-finger").disabled = !fingerprintOn && !fingerprintAvailable;
   $("finger-note").textContent = fingerprintOn ? "On. A new fingerprint on the phone or a new master password turns it off."
@@ -1198,6 +1205,7 @@ $("set-finger").addEventListener("click", async () => {
   fingerForm(false);
   await run("", async () => { await invoke("vault_fingerprint_disable"); }, "Fingerprint unlock is off.");
 });
+$("set-autofill").addEventListener("click", () => invoke("vault_autofill_settings").catch(() => {}));
 $("finger-cancel").addEventListener("click", () => fingerForm(false));
 $("finger-form").addEventListener("submit", (ev) => {
   ev.preventDefault();

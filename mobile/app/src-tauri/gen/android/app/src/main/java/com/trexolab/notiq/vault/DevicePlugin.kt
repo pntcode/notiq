@@ -1,6 +1,12 @@
 package com.trexolab.notiq.vault
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.view.autofill.AutofillManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -48,6 +54,35 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
       val now = (activity as? AppCompatActivity)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) == true
       invoke.resolve(JSObject().apply { put("visible", now) })
     }
+  }
+
+  /** Whether this build offers autofill on this phone, and whether Notiq is the one chosen. */
+  @Command
+  fun autofill(invoke: Invoke) {
+    val manager = autofillManager()
+    invoke.resolve(JSObject().apply {
+      put("available", manager != null)
+      put("on", manager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.hasEnabledAutofillServices())
+    })
+  }
+
+  /** Android's own screen for choosing the autofill service: only the person can choose. */
+  @Command
+  fun autofillSettings(invoke: Invoke) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && autofillManager() != null) {
+      try {
+        activity.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${activity.packageName}")))
+      } catch (e: ActivityNotFoundException) {
+        invoke.reject("failed")
+        return
+      }
+    }
+    invoke.resolve()
+  }
+
+  private fun autofillManager(): AutofillManager? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !activity.resources.getBoolean(R.bool.autofill_ready)) return null
+    return activity.getSystemService(AutofillManager::class.java)?.takeIf { it.isAutofillSupported }
   }
 
   /** The space the status bar, the gesture bar, a notch or the keyboard cover, in the page's own pixels. */
