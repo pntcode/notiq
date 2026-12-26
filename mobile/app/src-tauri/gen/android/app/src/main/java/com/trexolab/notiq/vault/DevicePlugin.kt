@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.autofill.AutofillManager
 import androidx.activity.result.ActivityResult
@@ -69,6 +70,7 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
       put("available", manager != null)
       put("on", chosen())
       put("chromeOff", manager != null && chromeOff())
+      put("needsBackground", manager != null && mayBeFrozen())
     })
   }
 
@@ -97,6 +99,23 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
       invoke.reject("failed")
     }
   }
+
+  /** Notiq's page in the phone's settings, where its battery use and autostart are chosen. */
+  @Command
+  fun backgroundSettings(invoke: Invoke) {
+    try {
+      startActivityForResult(invoke, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}")), "autofillDone")
+    } catch (e: ActivityNotFoundException) {
+      invoke.reject("failed")
+    }
+  }
+
+  /**
+   * Xiaomi's phones (Redmi and POCO too) freeze an app in the background and don't wake it in time for autofill,
+   * unless the person lets it run.
+   */
+  private fun mayBeFrozen() = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) &&
+    activity.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(activity.packageName) == false
 
   @ActivityCallback
   private fun autofillDone(invoke: Invoke, result: ActivityResult) {

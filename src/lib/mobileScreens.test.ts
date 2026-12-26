@@ -558,6 +558,20 @@ describe("phone screens", () => {
     invoke.mockImplementation(plain);
   });
 
+  it("goes on with autofill setup after the lock, and asks a freezing phone to keep Notiq ready", async () => {
+    localStorage.setItem("autofillPending", "1");
+    const plain = invoke.getMockImplementation()!;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) =>
+      cmd === "vault_settings" ? { ...((await plain(cmd, args)) as object), autofillOn: true, autofillBackground: true } : plain(cmd, args));
+    await start({ unlocked: true, hasCopy: true });
+    expect([$("onboard").hidden, $("todo-background").hidden]).toEqual([false, false]);
+    await click($("onboard-go"));
+    expect(calls.some(([c]) => c === "vault_background_settings")).toBe(true);
+    expect($("onboard").hidden).toBe(true);
+    expect(localStorage.getItem("autofillPending")).toBeNull();
+    invoke.mockImplementation(plain);
+  });
+
   it("lets another account be picked before the download", async () => {
     await start({ unlocked: false, hasCopy: false });
     await click($("connect"));

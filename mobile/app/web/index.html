@@ -67,6 +67,7 @@
     <ol class="todo">
       <li id="todo-android"><span class="todo-mark">1</span><span class="row-text"><span class="row-title">Choose Notiq on Android</span><span class="row-sub">As the phone's autofill service.</span></span></li>
       <li id="todo-chrome"><span class="todo-mark">2</span><span class="row-text"><span class="row-title">Allow it in Chrome</span><span class="row-sub">Pick “Autofill using another service”, then restart Chrome.</span></span></li>
+      <li id="todo-background" hidden><span class="todo-mark">3</span><span class="row-text"><span class="row-title">Keep autofill ready</span><span class="row-sub">This phone freezes apps in the background. Turn on “Autostart” and set Battery saver to “No restrictions”.</span></span></li>
     </ol>
     <div class="onboard-actions">
       <button id="onboard-go" type="button" class="primary"></button>
@@ -173,6 +174,10 @@
         <span class="row-text"><span class="row-title">Autofill in other apps</span><span id="autofill-note" class="row-sub"></span></span>
         <button id="set-autofill" type="button" class="plain">Turn on</button>
       </div>
+      <div id="background-row" class="row" hidden>
+        <span class="row-text"><span class="row-title">Keep autofill ready</span><span class="row-sub">If filling stops working: turn on “Autostart” and set Battery saver to “No restrictions”.</span></span>
+        <button id="set-battery" type="button" class="plain">Open</button>
+      </div>
     </div>
   </div>
 
@@ -245,7 +250,8 @@
       <span id="about-version" class="row-title"></span>
       <span class="row-title">What's new</span>
       <ul class="news">
-        <li>A dock at the bottom: Home, Recent, Codes and Settings.</li>
+        <li>A new look, and a bar at the bottom: Vault, Recent, Codes and Settings.</li>
+        <li>Fill logins in other apps and in Chrome.</li>
         <li>All 2-step codes in one place, with a ring that counts each one down.</li>
         <li>Logins with a passkey are marked, with the website and user name.</li>
         <li>The vault syncs by itself after unlocking, and warns when the copy is over a week old.</li>
@@ -302,10 +308,10 @@
 
 <nav id="dock" class="dock" aria-label="Main" hidden>
   <span class="dock-pill" aria-hidden="true"></span>
-  <button type="button" data-tab="home"><span data-icon="home"></span>Vault</button>
-  <button type="button" data-tab="recent"><span data-icon="recent"></span>Recent</button>
-  <button type="button" data-tab="codes"><span data-icon="shield"></span>Codes</button>
-  <button type="button" id="open-settings" data-tab="settings"><span data-icon="settings"></span>Settings</button>
+  <button type="button" data-tab="home" aria-label="Vault"><span data-icon="home"></span><span class="dock-label">Vault</span></button>
+  <button type="button" data-tab="recent" aria-label="Recent"><span data-icon="recent"></span><span class="dock-label">Recent</span></button>
+  <button type="button" data-tab="codes" aria-label="Codes"><span data-icon="shield"></span><span class="dock-label">Codes</span></button>
+  <button type="button" id="open-settings" data-tab="settings" aria-label="Settings"><span data-icon="settings"></span><span class="dock-label">Settings</span></button>
 </nav>
 <div class="dock-fade" aria-hidden="true"></div>
 

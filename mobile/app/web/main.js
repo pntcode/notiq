@@ -59,6 +59,14 @@ let fingerprintOn = false;
 /** null where there is no autofill. */
 let autofillOn = null;
 let autofillChromeOff = false;
+/** The phone may freeze Notiq in the background, so autofill gets no answer. */
+let autofillBackground = false;
+/** Android doesn't say whether the person changed that; that they were there is kept. */
+const BACKGROUND_KEY = "autofillBackgroundSeen";
+/** Set while the autofill step of the first start isn't finished: leaving for a settings screen locks. */
+const PENDING_KEY = "autofillPending";
+const kept = (key) => { try { return localStorage.getItem(key) === "1"; } catch (e) { return false; } };
+const keep = (key, on) => { try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (e) { /* not kept */ } };
 /** "Not now" on the setup card: kept on this phone. Settings still offers it. */
 const SETUP_LATER_KEY = "autofillLater";
 let refreshedMs = 0;
@@ -283,8 +291,8 @@ async function openList(summary) {
   if ($("onboard").hidden) screen("list");
   drawTabs();
   drawAutofillSetup();
-  // Set up elsewhere since last looked: not waited for.
-  loadSettings().then(drawAutofillSetup, () => {});
+  // Set up elsewhere since last looked: not waited for. An unfinished first start goes on where it was.
+  loadSettings().then(() => { drawAutofillSetup(); if (kept(PENDING_KEY) && inside() && $("onboard").hidden && !$("list").hidden) onboard("autofill"); }, () => {});
   loadIcons(); // not waited for
 }
 
@@ -1009,6 +1017,7 @@ async function loadSettings() {
   fingerprintAvailable = got.fingerprintAvailable;
   autofillOn = got.autofillOn ?? null;
   autofillChromeOff = got.autofillChromeOff === true;
+  autofillBackground = got.autofillBackground === true;
   leaveLockWatched = got.leaveLockWatched !== false;
   // The warning stays unless the Rust side says this is not a test build.
   const release = got.testBuild === false;
@@ -1022,18 +1031,32 @@ async function loadSettings() {
 function drawAutofillSetup() {
   let later = false;
   try { later = localStorage.getItem(SETUP_LATER_KEY) === "1"; } catch (e) { /* asked again */ }
-  const missing = autofillOn === false || (autofillOn === true && autofillChromeOff);
+  const missing = needsAutofill();
   $("autofill-setup").hidden = later || !missing || listTab !== "home";
-  $("autofill-setup-title").textContent = autofillOn ? "One more step for Chrome" : "Fill logins in other apps";
-  $("autofill-setup-text").textContent = autofillOn
-    ? "In Chrome's settings choose “Autofill using another service”, then let Chrome restart."
-    : "Choose Notiq as the phone's autofill service. Android asks you to confirm.";
-  $("autofill-setup-go").textContent = autofillOn ? "Open Chrome settings" : "Turn on autofill";
+  const [title, words, go] = !autofillOn
+    ? ["Fill logins in other apps", "Choose Notiq as the phone's autofill service. Android asks you to confirm.", "Turn on autofill"]
+    : autofillChromeOff
+      ? ["One more step for Chrome", "In Chrome's settings choose “Autofill using another service”, then let Chrome restart.", "Open Chrome settings"]
+      : ["Keep autofill ready", "This phone freezes apps in the background. Turn on “Autostart” and set Battery saver to “No restrictions”.", "Open app settings"];
+  $("autofill-setup-title").textContent = title;
+  $("autofill-setup-text").textContent = words;
+  $("autofill-setup-go").textContent = go;
 }
 
 /** Opens the next setup screen, then looks again at what is on. */
 async function setUpAutofill() {
+  if (autofillOn === true && !autofillChromeOff && needsBackground()) return openBattery();
   try { await invoke("vault_autofill_settings"); } catch (e) { /* the card stays */ }
+  await lookAgain();
+}
+
+async function openBattery() {
+  keep(BACKGROUND_KEY, true); // before leaving: going there locks
+  try { await invoke("vault_background_settings"); } catch (e) { /* Settings still offers it */ }
+  await lookAgain();
+}
+
+async function lookAgain() {
   try { await loadSettings(); } catch (e) { return; }
   drawAutofillSetup();
   if (!$("settings").hidden) drawSettings();
@@ -1045,7 +1068,8 @@ async function setUpAutofill() {
 /** Which of the two optional steps is up: "finger", "autofill" or neither. */
 let onboarding = null;
 
-const needsAutofill = () => autofillOn === false || (autofillOn === true && autofillChromeOff);
+const needsBackground = () => autofillBackground && !kept(BACKGROUND_KEY);
+const needsAutofill = () => autofillOn === false || (autofillOn === true && (autofillChromeOff || needsBackground()));
 
 async function startOnboarding() {
   try { await loadSettings(); } catch (e) { return; }
@@ -1056,6 +1080,7 @@ async function startOnboarding() {
 /** Shows a step, or goes on to the vault when nothing is left to set up. */
 function onboard(step) {
   onboarding = step === "autofill" && !needsAutofill() ? null : step;
+  if (step === "autofill") keep(PENDING_KEY, !!onboarding);
   if (!onboarding) { if (!$("onboard").hidden) screen("list"); window.scrollTo(0, 0); return; }
   $("onboard-finger").hidden = step !== "finger";
   $("onboard-autofill").hidden = step !== "autofill";
@@ -1075,7 +1100,11 @@ function drawTodo() {
     const mark = li.querySelector(".todo-mark");
     if (done[n]) setIcon(mark, "check"); else mark.textContent = String(n + 1);
   });
-  $("onboard-go").textContent = autofillOn ? "Open Chrome settings" : "Turn on autofill";
+  $("todo-background").hidden = !autofillBackground;
+  $("todo-background").toggleAttribute("data-done", !needsBackground());
+  if (!needsBackground()) setIcon($("todo-background").querySelector(".todo-mark"), "check");
+  else $("todo-background").querySelector(".todo-mark").textContent = "3";
+  $("onboard-go").textContent = !autofillOn ? "Turn on autofill" : autofillChromeOff ? "Open Chrome settings" : "Open app settings";
 }
 
 function drawSettings() {
@@ -1088,6 +1117,7 @@ function drawSettings() {
   $("background-note").textContent = leaveLockWatched ? "Another app, home, or screen off"
     : "Android isn't reporting this on this phone. Rely on the time above and lock by hand.";
   $("autofill-section").hidden = autofillOn === null;
+  $("background-row").hidden = !(autofillOn && autofillBackground);
   $("set-autofill").hidden = autofillOn === true && !autofillChromeOff;
   $("set-autofill").textContent = autofillOn ? "Open Chrome" : "Turn on";
   $("autofill-note").textContent = !autofillOn ? "Fill logins after you unlock. Nothing is saved or changed."
@@ -1292,6 +1322,7 @@ $("set-finger").addEventListener("click", async () => {
   await run("", async () => { await invoke("vault_fingerprint_disable"); }, "Fingerprint unlock is off.");
 });
 $("set-autofill").addEventListener("click", setUpAutofill);
+$("set-battery").addEventListener("click", openBattery);
 $("autofill-setup-go").addEventListener("click", setUpAutofill);
 $("autofill-setup-later").addEventListener("click", () => {
   try { localStorage.setItem(SETUP_LATER_KEY, "1"); } catch (e) { /* asked again */ }
@@ -1314,7 +1345,8 @@ $("onboard-finger-form").addEventListener("submit", (ev) => {
 $("onboard-finger-skip").addEventListener("click", () => { $("onboard-password").value = ""; say(""); onboard("autofill"); });
 $("onboard-go").addEventListener("click", setUpAutofill);
 $("onboard-later").addEventListener("click", () => {
-  try { localStorage.setItem(SETUP_LATER_KEY, "1"); } catch (e) { /* asked again */ }
+  keep(SETUP_LATER_KEY, true);
+  keep(PENDING_KEY, false);
   onboarding = null;
   screen("list");
   drawTabs();

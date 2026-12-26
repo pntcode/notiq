@@ -256,27 +256,33 @@ form.row { animation: rise .24s var(--ease); }
 html, body { overflow-x: clip; }
 
 /* ── the dock, the 2-step codes, passkeys, about ── */
-/* The navigation bar: full width, a pill behind the chosen icon. */
+/* A floating capsule. The chosen place opens into a filled pill with its name; the others stay icons. */
 .dock {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
-  display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 4px calc(var(--bottom) + 8px);
-  border-top: 1px solid var(--line); background: var(--surface);
+  position: fixed; left: 0; right: 0; bottom: calc(var(--bottom) + 14px); z-index: 4;
+  display: flex; align-items: center; gap: 4px; width: min(calc(100% - 32px), 23rem); margin: 0 auto; padding: 6px;
+  border-radius: 32px; background: #1c1b23; color: #eeecf5;
+  box-shadow: 0 14px 32px -12px rgba(16, 10, 40, .55), 0 3px 10px -4px rgba(16, 10, 40, .3);
   animation: dock-in .36s var(--ease) backwards;
   transition: transform .26s var(--ease), opacity .18s, visibility 0s;
 }
-.dock[hidden] { display: none; }
+.dock[hidden], .dock-pill { display: none; }
+.dock button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 52px; border-radius: 26px; color: #aaa6b8; font-size: 14px; font-weight: 600; white-space: nowrap; transition: flex-grow .3s var(--ease), background-color .2s, color .2s, transform .12s var(--ease); }
+.dock button [data-icon] { line-height: 0; }
+.dock-label { display: none; }
+.dock button[aria-current="page"] { flex-grow: 2.2; background: #5b3fc4; color: #fff; }
+.dock button[aria-current="page"] .dock-label { display: inline; animation: fade .3s ease-out; }
+.dock button:focus-visible { outline: 2px solid #b7a4ff; outline-offset: -2px; }
+.dock svg { width: 22px; height: 22px; }
+:root[data-theme="dark"] .dock { background: #2a2836; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dock { background: #2a2836; } }
+/* The list fades out under the capsule instead of being cut by it. */
+.dock-fade { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: calc(var(--bottom) + 96px); pointer-events: none; background: linear-gradient(to top, var(--bg) 35%, transparent); display: none; }
+.dock:not([hidden]):not(.away) + .dock-fade { display: block; }
 /* Out of the way of the keyboard. */
 .dock.away { visibility: hidden; opacity: 0; transform: translateY(140%); transition: transform .26s var(--ease), opacity .18s, visibility 0s .26s; }
-.dock-pill, .dock-fade { display: none; }
-.dock button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; padding: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
-.dock button [data-icon] { display: grid; place-items: center; width: 60px; height: 30px; border-radius: 15px; transition: background-color .22s var(--ease); }
-.dock button[aria-current="page"] { color: var(--text); }
-.dock button[aria-current="page"] [data-icon] { background: var(--accent-soft); }
-.dock button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.dock svg { width: 21px; height: 21px; }
 /* Above the test build's warning line. (The class is on <html>.) */
-:root:not(.release) .dock { bottom: calc(var(--bottom) + 24px); padding-bottom: 6px; }
-#list, #settings { padding-bottom: 96px; }
+:root:not(.release) .dock { bottom: calc(var(--bottom) + 34px); }
+#list, #settings { padding-bottom: 100px; }
 .dock:not([hidden]) ~ .toast, .release .dock:not([hidden]) ~ .toast { bottom: calc(var(--bottom) + 96px); }
 .slide-from-right { animation: from-right .24s var(--ease); }
 .slide-from-left { animation: from-left .24s var(--ease); }
@@ -384,4 +390,4 @@ html, body { overflow-x: clip; }
 #codes .code-row { flex-wrap: wrap; row-gap: 2px; padding: 14px 12px; }
 #codes .code-value { order: 1; flex: 1 0 100%; padding-left: 50px; }
 #home-recent { padding-bottom: 0; }
-#autofill-row .plain { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; }
+#autofill-row .plain, #background-row .plain { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; }

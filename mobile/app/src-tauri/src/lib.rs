@@ -242,6 +242,8 @@ struct SettingsView {
     autofill_on: Option<bool>,
     /// Chrome is set to use only its own autofill, so it won't ask Notiq.
     autofill_chrome_off: bool,
+    /// The phone may freeze Notiq in the background, and autofill then gets no answer.
+    autofill_background: bool,
     /// False when Android doesn't report leaving the app; the page's own report and the idle lock remain.
     leave_lock_watched: bool,
     /// A debug build: the page then says to use a test vault only.
@@ -254,11 +256,17 @@ async fn vault_settings(app: AppHandle, vault: State<'_, Vault>) -> Result<Setti
     let settings = vault.app().settings();
     let fingerprint_available = fingerprint::available(&app).await;
     let autofill = device::autofill_state(&app).await;
+    let autofill_background = autofill.is_some_and(|a| a.needs_background);
     let (autofill_on, autofill_chrome_off) = (autofill.map(|a| a.on), autofill.is_some_and(|a| a.chrome_off));
-    Ok(SettingsView { settings, fingerprint_available, autofill_on, autofill_chrome_off, leave_lock_watched: vault.watching.load(Ordering::SeqCst), test_build: cfg!(debug_assertions), version: app.package_info().version.to_string() })
+    Ok(SettingsView { settings, fingerprint_available, autofill_on, autofill_chrome_off, autofill_background, leave_lock_watched: vault.watching.load(Ordering::SeqCst), test_build: cfg!(debug_assertions), version: app.package_info().version.to_string() })
 }
 
 /// The page's own report that it went off the screen: a second way to the same lock. It can only tighten.
+#[tauri::command]
+async fn vault_background_settings(app: AppHandle) {
+    device::background_settings(&app).await;
+}
+
 #[tauri::command]
 async fn vault_autofill_settings(app: AppHandle) {
     device::autofill_settings(&app).await;
@@ -579,7 +587,8 @@ pub fn run() {
             vault_drive, vault_items, vault_detail, vault_reveal, vault_totp, vault_copy, vault_copy_totp,
             vault_settings, vault_set_settings, vault_touch, vault_fingerprint_enable, vault_fingerprint_disable,
             vault_fingerprint_unlock, vault_insets, vault_bars, vault_left,
-            vault_autofill_settings
+            vault_autofill_settings,
+            vault_background_settings
         ])
         .run(tauri::generate_context!())
         .expect("error while running Notiq");
