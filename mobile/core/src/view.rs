@@ -431,6 +431,35 @@ fn site_of(e: &Entry) -> String {
     json_of(e).map(|v| host_of(&plain(&v, "url"))).unwrap_or_default()
 }
 
+/// A login to offer for a page: what tells it apart, never its password.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct LoginChoice {
+    pub id: String,
+    pub title: String,
+    pub username: String,
+}
+
+/// The logins saved for this page, by title.
+pub fn logins_for(db: &Db, page: &crate::site::Page) -> Vec<LoginChoice> {
+    let mut out: Vec<LoginChoice> = db
+        .entries
+        .values()
+        .filter(|e| e.is_live() && !e.dir && e.ext == "login")
+        .filter_map(|e| {
+            let v = json_of(e)?;
+            let extra = v.get("urls").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).take(20);
+            std::iter::once(plain(&v, "url").as_str()).chain(extra).any(|u| page.matches(u)).then(|| LoginChoice {
+                id: e.id.clone(),
+                title: split_path(&e.path).1,
+                username: plain(&v, "username"),
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| a.title.to_lowercase().cmp(&b.title.to_lowercase()).then_with(|| a.id.cmp(&b.id)));
+    out
+}
+
 /// A live entry that is a file, by id.
 pub(crate) fn entry<'a>(db: &'a Db, id: &str) -> Option<&'a Entry> {
     db.entries.get(id).filter(|e| e.is_live() && !e.dir)

@@ -25,7 +25,8 @@ use crate::sync::seal::META_NAME;
 use crate::vault_core::{self as vc, VaultError, VaultKey, VaultMeta, VAULT_ID_LEN};
 use crate::vault_db::{self as vdb, Db};
 use crate::vault_totp::TotpNow;
-use crate::view::{self, Detail, Item};
+use crate::site::Page;
+use crate::view::{self, Detail, Item, LoginChoice};
 
 const COPY_FILE: &str = "vault-copy.nqp";
 const ATTEMPTS_FILE: &str = "unlock-attempts.json";
@@ -275,6 +276,12 @@ impl VaultApp {
 
     pub fn items(&self) -> Result<Vec<Item>, AppError> {
         Ok(view::items(self.db()?))
+    }
+
+    /// The logins to offer for a web page. None for a name that isn't a plain host.
+    pub fn logins_for(&self, web_domain: &str) -> Result<Vec<LoginChoice>, AppError> {
+        let db = self.db()?;
+        Ok(Page::new(web_domain).map(|page| view::logins_for(db, &page)).unwrap_or_default())
     }
 
     /// One entry, secret values left out.
