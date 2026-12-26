@@ -140,7 +140,10 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
     return activity.getSystemService(AutofillManager::class.java)?.takeIf { it.isAutofillSupported }
   }
 
-  /** The space the status bar, the gesture bar, a notch or the keyboard cover, in the page's own pixels. */
+  /**
+   * The space the status bar, the gesture bar or a notch cover, in the page's own pixels. With the keyboard up there is
+   * nothing at the bottom: the page already ends above it (MainActivity).
+   */
   @Command
   fun insets(invoke: Invoke) {
     activity.runOnUiThread {
@@ -150,7 +153,7 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
       val density = activity.resources.displayMetrics.density
       invoke.resolve(JSObject().apply {
         put("top", ((bars?.top ?: 0) / density).toDouble())
-        put("bottom", (maxOf(bars?.bottom ?: 0, keyboard) / density).toDouble())
+        put("bottom", ((if (keyboard > 0) 0 else bars?.bottom ?: 0) / density).toDouble())
         put("left", ((bars?.left ?: 0) / density).toDouble())
         put("right", ((bars?.right ?: 0) / density).toDouble())
       })

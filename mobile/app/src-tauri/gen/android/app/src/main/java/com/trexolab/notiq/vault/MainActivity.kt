@@ -6,6 +6,9 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,6 +21,16 @@ class MainActivity : TauriActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     noAutofill(window.decorView)
+    aboveKeyboard()
+  }
+
+  // Ends the page where the keyboard begins. Left to itself the web view only shrinks what is visible, and the page
+  // could be scrolled past its end by the keyboard's height.
+  private fun aboveKeyboard() {
+    ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
+      view.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+      WindowInsetsCompat.Builder(insets).setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).build()
+    }
   }
 
   override fun onWebViewCreate(webView: WebView) {

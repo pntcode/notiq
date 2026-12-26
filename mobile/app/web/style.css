@@ -356,7 +356,10 @@ html, body { overflow-x: clip; }
 .badge, .items .badge { border-radius: 12px; }
 
 /* The first start: a headline, what is safe, and one action near the thumb. */
-.gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.gate { display: flex; flex-direction: column; min-height: calc(100vh - var(--bottom) - 40px); min-height: calc(100dvh - var(--bottom) - 40px); }
+/* A first-start screen is exactly one screen tall: nothing to scroll unless its words don't fit. */
+.release body:has(> .gate:not([hidden])) { padding-bottom: var(--bottom); }
+.release .gate { min-height: calc(100vh - var(--bottom)); min-height: calc(100dvh - var(--bottom)); }
 #setup h1 { line-height: 1.18; text-wrap: balance; }
 .steps { gap: 6px; width: 100%; margin-bottom: 28px; }
 .steps li { flex: 1; height: 4px; border-radius: 2px; background: var(--line); font-size: 0; transition: background-color .2s; }
