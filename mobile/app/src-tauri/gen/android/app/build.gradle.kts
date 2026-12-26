@@ -29,6 +29,8 @@ android {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
+            // A test install beside the real app: set NOTIQ_TEST_ID_SUFFIX=.test (Drive sign-in won't work in it).
+            System.getenv("NOTIQ_TEST_ID_SUFFIX")?.let { applicationIdSuffix = it }
             isJniDebuggable = true
             isMinifyEnabled = false
             packaging {

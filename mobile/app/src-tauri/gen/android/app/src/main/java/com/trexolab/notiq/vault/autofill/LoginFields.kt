@@ -1,0 +1,64 @@
+package com.trexolab.notiq.vault.autofill
+
+import android.app.assist.AssistStructure
+import android.os.Build
+import android.text.InputType
+import android.view.View
+import android.view.autofill.AutofillId
+import androidx.annotation.RequiresApi
+
+/** The username and password boxes on the screen being filled. */
+class LoginFields(val username: AutofillId?, val password: AutofillId?)
+
+private const val MAX_NODES = 2000
+private const val MAX_DEPTH = 60
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun findLoginFields(structure: AssistStructure): LoginFields? {
+    var username: AutofillId? = null
+    var password: AutofillId? = null
+    // The last plain text box before the password is taken as the username when nothing says which it is.
+    var textBefore: AutofillId? = null
+    var seen = 0
+
+    // Another app made this tree: its size and depth are limited.
+    fun walk(node: AssistStructure.ViewNode, depth: Int) {
+        if (++seen > MAX_NODES || depth > MAX_DEPTH) return
+        val id = node.autofillId
+        if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
+            when (kindOf(node)) {
+                Kind.PASSWORD -> if (password == null) {
+                    password = id
+                    if (username == null) username = textBefore
+                }
+                Kind.USERNAME -> if (username == null) username = id
+                Kind.TEXT -> textBefore = id
+            }
+        }
+        for (i in 0 until node.childCount) walk(node.getChildAt(i), depth + 1)
+    }
+    for (i in 0 until structure.windowNodeCount) walk(structure.getWindowNodeAt(i).rootViewNode, 0)
+
+    return if (username == null && password == null) null else LoginFields(username, password)
+}
+
+private enum class Kind { USERNAME, PASSWORD, TEXT }
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun kindOf(node: AssistStructure.ViewNode): Kind {
+    val hints = node.autofillHints?.map { it.lowercase() }.orEmpty()
+    val html = node.htmlInfo?.attributes?.associate { it.first.lowercase() to it.second.lowercase() }.orEmpty()
+    val type = node.inputType
+    val variation = type and InputType.TYPE_MASK_VARIATION
+    val kind = type and InputType.TYPE_MASK_CLASS
+    val secret = (kind == InputType.TYPE_CLASS_TEXT && (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
+        || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+        || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
+        || (kind == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+    if (secret || html["type"] == "password" || hints.any { it.contains("password") }) return Kind.PASSWORD
+    val named = html["autocomplete"] == "username" || html["type"] == "email"
+        || hints.any { it.contains("username") || it.contains("email") }
+        || (kind == InputType.TYPE_CLASS_TEXT && (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS))
+    return if (named) Kind.USERNAME else Kind.TEXT
+}

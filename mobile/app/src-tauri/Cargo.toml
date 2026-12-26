@@ -22,6 +22,10 @@ base64 = "0.22"
 futures-util = "0.3"
 tokio = { version = "1", features = ["time"] }
 
+# The autofill screen calls Rust directly (src/autofill.rs).
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
 # The APK carries no debug symbols.
 [profile.release]
 strip = true

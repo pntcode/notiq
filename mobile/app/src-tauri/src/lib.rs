@@ -6,6 +6,8 @@
 //!   Copying goes from Rust to Android's clipboard and never through the web view.
 //! * The vault lock is never held while waiting for Google or the network.
 
+#[cfg(target_os = "android")]
+mod autofill;
 mod clipboard;
 mod device;
 mod drive_auth;

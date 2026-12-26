@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Rust finds these by name (src-tauri/src/autofill.rs).
+-keep class com.trexolab.notiq.vault.autofill.Core { *; }
