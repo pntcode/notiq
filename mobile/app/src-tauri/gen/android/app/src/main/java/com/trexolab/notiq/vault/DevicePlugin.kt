@@ -81,7 +81,7 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private fun autofillManager(): AutofillManager? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !activity.resources.getBoolean(R.bool.autofill_ready)) return null
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
     return activity.getSystemService(AutofillManager::class.java)?.takeIf { it.isAutofillSupported }
   }
 

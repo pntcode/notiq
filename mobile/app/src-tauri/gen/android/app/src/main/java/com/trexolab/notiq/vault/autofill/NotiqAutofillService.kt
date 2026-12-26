@@ -28,7 +28,8 @@ class NotiqAutofillService : AutofillService() {
         val structure = request.fillContexts.lastOrNull()?.structure
         val app = structure?.activityComponent?.packageName
         if (structure == null || app == null || app == packageName) return callback.onSuccess(null)
-        val fields = findLoginFields(structure) ?: return callback.onSuccess(null)
+        // Another app made this tree. One that can't be read is left alone, not allowed to take Notiq's process down.
+        val fields = runCatching { findLoginFields(structure) }.getOrNull() ?: return callback.onSuccess(null)
 
         // Below Android 9 a page's scheme isn't told, so nothing is matched there.
         val browser = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && isTrustedBrowser(app) { name, certificate ->

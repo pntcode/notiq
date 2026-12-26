@@ -129,3 +129,23 @@ Phone: POCO (Xiaomi), test install `com.trexolab.notiq.vault.test`, debug build.
 - Chrome me saved site par sirf uske logins aaye (user ne pushti ki).
 - Alag se jaanchna baaki: Firefox, bina saved login wali site, Settings ki autofill row. Brave aur Edge phone me nahi hain.
 - Kotlin rules ke tests: `gradlew testUniversalDebugUnitTest` (browser certificate, doosri site ka frame).
+
+## 13. Step 4: security review (26 December 2026)
+
+Review usi ne kiya jisne code likha (alag reviewer nahi). Critical ya High koi nahi mila.
+
+| Mila | Darja | Hal |
+|---|---|---|
+| Android 12+ par doosri app ki window autofill screen ke ek hisse par baith sakti thi (`filterTouchesWhenObscured` poori dhaki jagah hi rokta hai) | Low | `setHideOverlayWindows(true)` |
+| Kisi app ka toota screen dhaancha service (aur Notiq ka process) gira sakta tha | Low | Padhne me error ho to kuch nahi dikhate |
+
+Iske baad release build me autofill chalu kiya. Release APK (unsigned) me jaancha: service chalu, `debuggable` nahi, JNI functions aur `Core` class maujood. Autofill code me koi logging line nahi.
+
+Bache hue jokhim:
+
+- Iframe ka domain browser jo batata hai, usi par bharosa hai.
+- Public suffix table desktop wali chuni hui list hai, poori nahi.
+- "Show all logins" se user kisi bhi site par koi bhi login bhar sakta hai; chetavani dikhti hai.
+- `cargo audit` me sirf warnings (jaise `chrono` unmaintained), is feature se pehle ke.
+
+Baaki: signed release phone par (test 9), Tests 1, 7, 8 ki phone par pushti.
