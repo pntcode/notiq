@@ -36,7 +36,9 @@
             android:name=".autofill.AutofillActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:excludeFromRecents="true"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.notiq_autofill"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".autofill.NotiqAutofillService"

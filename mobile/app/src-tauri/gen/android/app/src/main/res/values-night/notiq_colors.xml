@@ -2,4 +2,11 @@
 <resources>
     <!-- The page's background colour (web/style.css), so nothing flashes before it is drawn. -->
     <color name="notiq_bg">#FF0F172A</color>
+    <color name="notiq_surface">#FF1E293B</color>
+    <color name="notiq_text">#FFE2E8F0</color>
+    <color name="notiq_muted">#FF94A3B8</color>
+    <color name="notiq_line">#FF334155</color>
+    <color name="notiq_accent">#FFC9A84C</color>
+    <color name="notiq_accent_text">#FF0F172A</color>
+    <color name="notiq_scrim">#99000000</color>
 </resources>

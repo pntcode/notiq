@@ -523,6 +523,20 @@ describe("phone screens", () => {
     invoke.mockImplementation(plain);
   });
 
+  it("offers autofill setup on the list until it is on or put off", async () => {
+    await start({ unlocked: true, hasCopy: true });
+    expect($("autofill-setup").hidden).toBe(true);
+    const plain = invoke.getMockImplementation()!;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) =>
+      cmd === "vault_settings" ? { ...((await plain(cmd, args)) as object), autofillOn: false } : plain(cmd, args));
+    await click($("autofill-setup-go"));
+    expect(calls.some(([c]) => c === "vault_autofill_settings")).toBe(true);
+    expect($("autofill-setup").hidden).toBe(false);
+    await click($("autofill-setup-later"));
+    expect($("autofill-setup").hidden).toBe(true);
+    invoke.mockImplementation(plain);
+  });
+
   it("lets another account be picked before the download", async () => {
     await start({ unlocked: false, hasCopy: false });
     await click($("connect"));

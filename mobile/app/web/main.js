@@ -58,6 +58,9 @@ let leaveLockWatched = true;
 let fingerprintOn = false;
 /** null where there is no autofill. */
 let autofillOn = null;
+let autofillChromeOff = false;
+/** "Not now" on the setup card: kept on this phone. Settings still offers it. */
+const SETUP_LATER_KEY = "autofillLater";
 let refreshedMs = 0;
 let listTab = "home"; // the dock's choice: "home", "recent", "codes" or "settings"
 let codesTimer = null;
@@ -277,6 +280,9 @@ async function openList(summary) {
   drawItems();
   screen("list");
   drawTabs();
+  drawAutofillSetup();
+  // Set up elsewhere since last looked: not waited for.
+  loadSettings().then(drawAutofillSetup, () => {});
   loadIcons(); // not waited for
 }
 
@@ -635,6 +641,7 @@ function slideIn(from, to) {
 function drawTabs() {
   if (listTab === "settings") listTab = "home";
   markDock();
+  drawAutofillSetup();
   $("list-title").textContent = TITLES[listTab];
   const home = listTab === "home";
   document.querySelector("#list .bar-logo").hidden = !home;
@@ -987,6 +994,7 @@ async function loadSettings() {
   settings = got.settings;
   fingerprintAvailable = got.fingerprintAvailable;
   autofillOn = got.autofillOn ?? null;
+  autofillChromeOff = got.autofillChromeOff === true;
   leaveLockWatched = got.leaveLockWatched !== false;
   // The warning stays unless the Rust side says this is not a test build.
   const release = got.testBuild === false;
@@ -994,6 +1002,27 @@ async function loadSettings() {
   document.documentElement.classList.toggle("release", release);
   $("about-version").textContent = got.version ? `Version ${got.version}` : "";
   applyTheme();
+}
+
+/** The card on the list that walks through what is still missing, one screen at a time. */
+function drawAutofillSetup() {
+  let later = false;
+  try { later = localStorage.getItem(SETUP_LATER_KEY) === "1"; } catch (e) { /* asked again */ }
+  const missing = autofillOn === false || (autofillOn === true && autofillChromeOff);
+  $("autofill-setup").hidden = later || !missing || listTab !== "home";
+  $("autofill-setup-title").textContent = autofillOn ? "One more step for Chrome" : "Fill logins in other apps";
+  $("autofill-setup-text").textContent = autofillOn
+    ? "In Chrome's settings choose “Autofill using another service”, then let Chrome restart."
+    : "Choose Notiq as the phone's autofill service. Android asks you to confirm.";
+  $("autofill-setup-go").textContent = autofillOn ? "Open Chrome settings" : "Turn on autofill";
+}
+
+/** Opens the next setup screen, then looks again at what is on. */
+async function setUpAutofill() {
+  try { await invoke("vault_autofill_settings"); } catch (e) { /* the card stays */ }
+  try { await loadSettings(); } catch (e) { return; }
+  drawAutofillSetup();
+  if (!$("settings").hidden) drawSettings();
 }
 
 function drawSettings() {
@@ -1006,9 +1035,11 @@ function drawSettings() {
   $("background-note").textContent = leaveLockWatched ? "Another app, home, or screen off"
     : "Android isn't reporting this on this phone. Rely on the time above and lock by hand.";
   $("autofill-row").hidden = autofillOn === null;
-  $("set-autofill").hidden = autofillOn === true;
-  $("autofill-note").textContent = autofillOn ? "On. Change it in the phone's settings."
-    : "Fill logins after you unlock. Nothing is saved or changed.";
+  $("set-autofill").hidden = autofillOn === true && !autofillChromeOff;
+  $("set-autofill").textContent = autofillOn ? "Open Chrome" : "Turn on";
+  $("autofill-note").textContent = !autofillOn ? "Fill logins after you unlock. Nothing is saved or changed."
+    : autofillChromeOff ? "On, but Chrome isn't using it. In Chrome's settings, choose “Autofill using another service”."
+      : "On. Change it in the phone's settings.";
   $("set-finger").setAttribute("aria-checked", String(fingerprintOn));
   $("set-finger").disabled = !fingerprintOn && !fingerprintAvailable;
   $("finger-note").textContent = fingerprintOn ? "On. A new fingerprint on the phone or a new master password turns it off."
@@ -1205,7 +1236,12 @@ $("set-finger").addEventListener("click", async () => {
   fingerForm(false);
   await run("", async () => { await invoke("vault_fingerprint_disable"); }, "Fingerprint unlock is off.");
 });
-$("set-autofill").addEventListener("click", () => invoke("vault_autofill_settings").catch(() => {}));
+$("set-autofill").addEventListener("click", setUpAutofill);
+$("autofill-setup-go").addEventListener("click", setUpAutofill);
+$("autofill-setup-later").addEventListener("click", () => {
+  try { localStorage.setItem(SETUP_LATER_KEY, "1"); } catch (e) { /* asked again */ }
+  $("autofill-setup").hidden = true;
+});
 $("finger-cancel").addEventListener("click", () => fingerForm(false));
 $("finger-form").addEventListener("submit", (ev) => {
   ev.preventDefault();

@@ -240,6 +240,8 @@ struct SettingsView {
     fingerprint_available: bool,
     /// Whether Notiq is the phone's autofill service; null where there is no autofill.
     autofill_on: Option<bool>,
+    /// Chrome is set to use only its own autofill, so it won't ask Notiq.
+    autofill_chrome_off: bool,
     /// False when Android doesn't report leaving the app; the page's own report and the idle lock remain.
     leave_lock_watched: bool,
     /// A debug build: the page then says to use a test vault only.
@@ -251,8 +253,9 @@ struct SettingsView {
 async fn vault_settings(app: AppHandle, vault: State<'_, Vault>) -> Result<SettingsView, Failure> {
     let settings = vault.app().settings();
     let fingerprint_available = fingerprint::available(&app).await;
-    let autofill_on = device::autofill_on(&app).await;
-    Ok(SettingsView { settings, fingerprint_available, autofill_on, leave_lock_watched: vault.watching.load(Ordering::SeqCst), test_build: cfg!(debug_assertions), version: app.package_info().version.to_string() })
+    let autofill = device::autofill_state(&app).await;
+    let (autofill_on, autofill_chrome_off) = (autofill.map(|a| a.on), autofill.is_some_and(|a| a.chrome_off));
+    Ok(SettingsView { settings, fingerprint_available, autofill_on, autofill_chrome_off, leave_lock_watched: vault.watching.load(Ordering::SeqCst), test_build: cfg!(debug_assertions), version: app.package_info().version.to_string() })
 }
 
 /// The page's own report that it went off the screen: a second way to the same lock. It can only tighten.
