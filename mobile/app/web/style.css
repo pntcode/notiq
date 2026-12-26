@@ -1,38 +1,37 @@
-/* The desktop app's own design tokens (src/styles/themes.css, "light" and "dark"), under the phone's names.
-   Change them there first. */
+/* The phone's own colours, from the logo: charcoal, white and violet. The autofill screen has the same ones
+   (notiq_colors.xml, in res/values and res/values-night). */
 :root {
   color-scheme: light dark;
-  --bg: #f8fafc; --surface: #ffffff; --raised: #ffffff; --text: #1e293b; --muted: #617188; --line: #e2e8f0;
-  --accent: #b45309; --accent-text: #ffffff; --accent-soft: #f8ecdf; --danger: #dc2626; --good: #16a34a;
-  --press: rgba(30, 41, 59, .06); --shadow: 0 1px 2px rgba(30, 41, 59, .05), 0 4px 14px rgba(30, 41, 59, .05);
-  /* A tint per kind of entry, from the same palette. */
-  --violet: #b45309; --violet-soft: #f8ecdf; --amber: #a16207; --amber-soft: #fdf3d3;
-  --blue: #0369a1; --blue-soft: #e0f2fe; --green: #15803d; --green-soft: #e3f6e9;
+  --bg: #f7f6fa; --surface: #ffffff; --raised: #ffffff; --text: #1b1a22; --muted: #605d6b; --line: #e6e3ed;
+  --accent: #5b3fc4; --accent-text: #ffffff; --accent-soft: #ece7fb; --danger: #c62b2b; --good: #1d7a4f;
+  --press: rgba(27, 26, 34, .06); --shadow: 0 1px 2px rgba(27, 26, 34, .05), 0 4px 14px rgba(27, 26, 34, .05);
+  /* A tint per kind of entry. */
+  --violet: #5b3fc4; --violet-soft: #ece7fb; --amber: #8a5a00; --amber-soft: #fdf0d2;
+  --blue: #0b6390; --blue-soft: #def0f9; --green: #1d7a4f; --green-soft: #e0f3e9;
   /* The room the phone's bars cover; main.js fills these in from Android. */
   --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); --left: 0px; --right: 0px;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  /* Corners, as tight as the desktop's. */
-  --r-control: 10px; --r-card: 12px; --r-small: 6px;
-  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --r-control: 12px; --r-card: 18px; --r-small: 9px;
+  --font: Roboto, system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f172a; --surface: #1e293b; --raised: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
-    --accent: #c9a84c; --accent-text: #0f172a; --accent-soft: #33332f; --danger: #f87171; --good: #4ade80;
-    --press: rgba(226, 232, 240, .07); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .22);
-    --violet: #c9a84c; --violet-soft: #33332f; --amber: #fb923c; --amber-soft: #3a2a21;
-    --blue: #38bdf8; --blue-soft: #14324a; --green: #4ade80; --green-soft: #17352c;
+    --bg: #121117; --surface: #1c1b23; --raised: #242230; --text: #eeecf5; --muted: #aaa6b8; --line: #302e3b;
+    --accent: #b7a4ff; --accent-text: #1d1240; --accent-soft: #2e2752; --danger: #ff8a8a; --good: #6fd6a4;
+    --press: rgba(238, 236, 245, .08); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .22);
+    --violet: #b7a4ff; --violet-soft: #2e2752; --amber: #f0b861; --amber-soft: #38301d;
+    --blue: #6cc4ef; --blue-soft: #16303f; --green: #6fd6a4; --green-soft: #173327;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f172a; --surface: #1e293b; --raised: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
-  --accent: #c9a84c; --accent-text: #0f172a; --accent-soft: #33332f; --danger: #f87171; --good: #4ade80;
-  --press: rgba(226, 232, 240, .07); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .22);
-  --violet: #c9a84c; --violet-soft: #33332f; --amber: #fb923c; --amber-soft: #3a2a21;
-  --blue: #38bdf8; --blue-soft: #14324a; --green: #4ade80; --green-soft: #17352c;
+  --bg: #121117; --surface: #1c1b23; --raised: #242230; --text: #eeecf5; --muted: #aaa6b8; --line: #302e3b;
+    --accent: #b7a4ff; --accent-text: #1d1240; --accent-soft: #2e2752; --danger: #ff8a8a; --good: #6fd6a4;
+    --press: rgba(238, 236, 245, .08); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .22);
+    --violet: #b7a4ff; --violet-soft: #2e2752; --amber: #f0b861; --amber-soft: #38301d;
+    --blue: #6cc4ef; --blue-soft: #16303f; --green: #6fd6a4; --green-soft: #173327;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -257,39 +256,28 @@ form.row { animation: rise .24s var(--ease); }
 html, body { overflow-x: clip; }
 
 /* ── the dock, the 2-step codes, passkeys, about ── */
-/* A floating bar only as wide as it needs to be; the list scrolls under it. Only transform and opacity move. */
+/* The navigation bar: full width, a pill behind the chosen icon. */
 .dock {
-  position: fixed; left: 0; right: 0; bottom: calc(var(--bottom) + 12px); z-index: 4;
-  display: grid; grid-template-columns: repeat(4, 1fr); width: min(calc(100% - 40px), 22rem); margin: 0 auto; padding: 5px;
-  border: 1px solid var(--line); border-radius: 16px;
-  background: var(--raised); background: color-mix(in srgb, var(--raised) 95%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  box-shadow: 0 10px 28px -10px rgba(10, 8, 30, .28), 0 2px 6px -2px rgba(10, 8, 30, .12);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 4px calc(var(--bottom) + 8px);
+  border-top: 1px solid var(--line); background: var(--surface);
   animation: dock-in .36s var(--ease) backwards;
   transition: transform .26s var(--ease), opacity .18s, visibility 0s;
 }
 .dock[hidden] { display: none; }
-/* The list fades out under the dock instead of being cut by it. */
-.dock-fade { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: calc(var(--bottom) + 92px); pointer-events: none; background: linear-gradient(to top, var(--bg) 30%, transparent); display: none; }
-.dock:not([hidden]):not(.away) + .dock-fade { display: block; }
 /* Out of the way of the keyboard. */
 .dock.away { visibility: hidden; opacity: 0; transform: translateY(140%); transition: transform .26s var(--ease), opacity .18s, visibility 0s .26s; }
-.dock-pill {
-  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4);
-  border-radius: 11px; background: var(--accent-soft);
-  transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .34s cubic-bezier(.3, 1.25, .5, 1);
-}
-.dock button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 50px; padding: 5px 0 4px; border-radius: 11px; font-size: 11px; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
-.dock button[aria-current="page"] { color: var(--accent); }
-.dock button [data-icon] { display: block; line-height: 0; transition: transform .26s var(--ease); }
-.dock button[aria-current="page"] [data-icon] { transform: scale(1.08); }
-.dock button:active:not(:disabled) [data-icon] { transform: scale(.88); transition-duration: .08s; }
+.dock-pill, .dock-fade { display: none; }
+.dock button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; padding: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dock button [data-icon] { display: grid; place-items: center; width: 60px; height: 30px; border-radius: 15px; transition: background-color .22s var(--ease); }
+.dock button[aria-current="page"] { color: var(--text); }
+.dock button[aria-current="page"] [data-icon] { background: var(--accent-soft); }
 .dock button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .dock svg { width: 21px; height: 21px; }
 /* Above the test build's warning line. (The class is on <html>.) */
-:root:not(.release) .dock { bottom: calc(var(--bottom) + 34px); }
-#list, #settings { padding-bottom: 92px; }
-.dock:not([hidden]) ~ .toast, .release .dock:not([hidden]) ~ .toast { bottom: calc(var(--bottom) + 94px); }
+:root:not(.release) .dock { bottom: calc(var(--bottom) + 24px); padding-bottom: 6px; }
+#list, #settings { padding-bottom: 96px; }
+.dock:not([hidden]) ~ .toast, .release .dock:not([hidden]) ~ .toast { bottom: calc(var(--bottom) + 96px); }
 .slide-from-right { animation: from-right .24s var(--ease); }
 .slide-from-left { animation: from-left .24s var(--ease); }
 @keyframes dock-in { from { opacity: 0; transform: translateY(120%); } }
@@ -352,3 +340,48 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { #list .bar-title h1, #settings .bar-title h1 { transition: none; } }
 .setup-card { margin-top: 12px; }
 .setup-card .primary, .setup-card .plain { margin-top: 0; }
+
+/* ── the phone's own shape for buttons, search and filters ── */
+.primary, .danger, .plain { border-radius: 26px; }
+.text-button { display: block; width: 100%; min-height: 48px; margin-top: 4px; font-weight: 600; color: var(--accent); }
+.search input { border-radius: 25px; }
+.chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--text); }
+.choices button { border-radius: var(--r-small); }
+.badge, .items .badge { border-radius: 12px; }
+
+/* The first start: a headline, what is safe, and one action near the thumb. */
+.gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+#setup h1 { line-height: 1.18; text-wrap: balance; }
+.steps { gap: 6px; width: 100%; margin-bottom: 28px; }
+.steps li { flex: 1; height: 4px; border-radius: 2px; background: var(--line); font-size: 0; transition: background-color .2s; }
+.steps li + li::before { display: none; }
+.steps li[aria-current="step"], .steps li[data-done] { background: var(--accent); }
+.facts { display: grid; gap: 16px; margin: 4px 0 28px; padding: 0; list-style: none; text-align: left; font-size: 14px; }
+.facts li { display: flex; gap: 14px; align-items: center; }
+.facts [data-icon] { color: var(--accent); }
+#setup-connect, #setup-unlock { margin-top: auto; }
+.hero-mark { display: grid; place-items: center; width: 112px; height: 112px; margin: 24px auto; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.hero-mark svg { width: 56px; height: 56px; stroke-width: 1.3; }
+#onboard-finger form { margin-top: auto; text-align: left; }
+#onboard-autofill { display: flex; flex-direction: column; flex: 1; text-align: left; }
+.todo { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.todo li { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.todo-mark { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 14px; font-weight: 700; }
+.todo li[data-done] .todo-mark { background: var(--good); }
+.onboard-actions { margin-top: auto; }
+#onboard-finger, #onboard-autofill, #onboard .gate-body { flex: 1; }
+#onboard-finger { display: flex; flex-direction: column; }
+
+/* One entry: what it is, in the middle. */
+.detail-head { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 20px 16px; text-align: center; }
+.detail-head .badge { width: 68px; height: 68px; border-radius: 20px; font-size: 28px; }
+.detail-head .badge svg { width: 32px; height: 32px; }
+.detail-head h1 { margin-top: 8px; font-size: 24px; overflow-wrap: anywhere; }
+.detail-head p { font-size: 13px; color: var(--muted); }
+.quick button { border-radius: 26px; }
+.code-value { font: 600 28px/1.2 var(--font); letter-spacing: .04em; color: var(--text); }
+.totp-code { font-family: var(--font); color: var(--text); }
+#codes .code-row { flex-wrap: wrap; row-gap: 2px; padding: 14px 12px; }
+#codes .code-value { order: 1; flex: 1 0 100%; padding-left: 50px; }
+#home-recent { padding-bottom: 0; }
+#autofill-row .plain { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; }

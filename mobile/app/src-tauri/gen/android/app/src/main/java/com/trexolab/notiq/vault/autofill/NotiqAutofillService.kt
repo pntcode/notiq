@@ -14,6 +14,7 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
+import com.trexolab.notiq.vault.R
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -48,8 +49,12 @@ class NotiqAutofillService : AutofillService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) flags = flags or PendingIntent.FLAG_MUTABLE
         val open = PendingIntent.getActivity(this, requests.incrementAndGet(), intent, flags)
 
-        val row = RemoteViews(packageName, android.R.layout.simple_list_item_1)
-        row.setTextViewText(android.R.id.text1, "Unlock Notiq")
+        // The website only as a trusted browser names it; otherwise the app's own name.
+        val site = fields.domain.takeIf { browser && fields.scheme == "https" } ?: runCatching {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(app, 0)).toString()
+        }.getOrNull()
+        val row = RemoteViews(packageName, R.layout.autofill_row)
+        row.setTextViewText(R.id.autofill_row_sub, if (site == null) "Fill your login" else "Fill your login for $site")
         @Suppress("DEPRECATION")
         val dataset = Dataset.Builder(row).apply {
             fields.username?.let { setValue(it, null) }

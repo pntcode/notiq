@@ -12,6 +12,7 @@ import android.text.TextWatcher
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillManager
@@ -20,6 +21,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.RemoteViews
@@ -52,6 +54,8 @@ class AutofillActivity : FragmentActivity() {
 
     private lateinit var screen: LinearLayout
     private var busy = false
+    /** The fingerprint unlock's stored data (iv, key), when it is on. */
+    private var finger: Pair<String, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,8 +71,9 @@ class AutofillActivity : FragmentActivity() {
         }
         if (info == null) return message("Notiq couldn't be opened here.")
         if (!info.getBoolean("hasCopy")) return message("Open Notiq and get your vault onto this phone first.")
+        if (!info.isNull("iv")) finger = info.getString("iv") to info.getString("data")
         passwordScreen(info.optLong("waitS"))
-        if (savedInstanceState == null && !info.isNull("iv")) fingerprint(info.getString("iv"), info.getString("data"))
+        if (savedInstanceState == null) fingerprint()
     }
 
     /** A sheet at the bottom, over the app being filled. A tap above it closes it. */
@@ -124,7 +129,7 @@ class AutofillActivity : FragmentActivity() {
         background = GradientDrawable().apply {
             setColor(color(R.color.notiq_bg))
             setStroke(dp(1), color(R.color.notiq_line))
-            cornerRadius = dp(10).toFloat()
+            cornerRadius = dp(12).toFloat()
         }
     }
 
@@ -137,7 +142,7 @@ class AutofillActivity : FragmentActivity() {
         }
     }
 
-    private fun header() {
+    private fun header(title: String = "Unlock Notiq") {
         screen.removeAllViews()
         // Which app is asking: the name it shows can be anything, so the package is shown with it.
         val asking = intent.getStringExtra(APP).orEmpty()
@@ -153,8 +158,20 @@ class AutofillActivity : FragmentActivity() {
             intent.getBooleanExtra(BROWSER, false) -> "Filling into: $name\n\nThe browser didn't say which website this is. Choose a login only if it is the right one."
             else -> "Filling into: $name\n$asking\n\nNotiq doesn't check this app or any website it shows. Choose a login only if it is the right one."
         }
-        screen.addView(text("Notiq", 20f, muted = false).apply { typeface = Typeface.DEFAULT_BOLD })
-        screen.addView(text(about), spaced(4))
+        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        bar.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        bar.addView(
+            text(title, 19f, muted = false).apply { typeface = Typeface.DEFAULT_BOLD },
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
+        )
+        bar.addView(text("\u2715", 18f).apply {
+            gravity = Gravity.CENTER
+            contentDescription = "Close"
+            filterTouchesWhenObscured = true
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        screen.addView(bar)
+        screen.addView(text(about), spaced(10))
     }
 
     /** The website to match: named by a trusted browser, on an https page. */
@@ -165,15 +182,17 @@ class AutofillActivity : FragmentActivity() {
         screen.addView(text(text, 16f, muted = false), spaced(16))
     }
 
-    private fun button(label: String, onTap: () -> Unit) = Button(this).apply {
+    private enum class Look { FILLED, TONAL, TEXT }
+
+    private fun button(label: String, look: Look = Look.FILLED, onTap: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
         textSize = 16f
         stateListAnimator = null
-        setTextColor(color(R.color.notiq_accent_text))
+        setTextColor(color(when (look) { Look.FILLED -> R.color.notiq_accent_text; Look.TONAL -> R.color.notiq_text; Look.TEXT -> R.color.notiq_accent }))
         background = GradientDrawable().apply {
-            setColor(color(R.color.notiq_accent))
-            cornerRadius = dp(10).toFloat()
+            setColor(when (look) { Look.FILLED -> color(R.color.notiq_accent); Look.TONAL -> color(R.color.notiq_accent_soft); Look.TEXT -> 0 })
+            cornerRadius = dp(26).toFloat()
         }
         filterTouchesWhenObscured = true
         setOnClickListener { onTap() }
@@ -184,8 +203,9 @@ class AutofillActivity : FragmentActivity() {
         header()
         val field = input("Master password", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         val note = text(if (waitS > 0) "Wait $waitS seconds, then try again." else "")
-        screen.addView(field, spaced(16, dp(52)))
-        button("Unlock") {
+        if (finger != null) button("Use fingerprint") { if (!busy) fingerprint() }
+        screen.addView(field, spaced(12, dp(52)))
+        button("Unlock and continue", if (finger == null) Look.FILLED else Look.TONAL) {
             val typed = field.text
             if (busy || typed.isEmpty()) return@button
             val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(typed))
@@ -225,7 +245,8 @@ class AutofillActivity : FragmentActivity() {
         }
     }
 
-    private fun fingerprint(iv: String, data: String) {
+    private fun fingerprint() {
+        val (iv, data) = finger ?: return
         val strong = BiometricManager.Authenticators.BIOMETRIC_STRONG
         // A key that no longer works is left for the app to clear: this screen changes nothing.
         val cipher = VaultKeyStore.openCipher(iv) ?: return
@@ -255,17 +276,19 @@ class AutofillActivity : FragmentActivity() {
         val json = Core.logins(site) ?: return message("Couldn't read the vault.")
         val rows = JSONArray(json)
         val all = (0 until rows.length()).map { rows.getJSONObject(it).let { r -> Login(r.getString("id"), r.getString("title"), r.getString("username")) } }
-        header()
+        header("Choose a login")
         if (site != null) {
             if (all.isEmpty()) screen.addView(text("No login is saved for this website.", muted = false), spaced(12))
-            button("Show all logins") { list(everything = true) }
+            button("Search all logins", Look.TEXT) { list(everything = true) }
             if (all.isEmpty()) return
         } else {
             if (site() != null) screen.addView(text("All logins. Choose one only if it belongs to this website."), spaced(12))
             if (all.isEmpty()) return screen.addView(text("There are no logins in this vault.", muted = false), spaced(12))
         }
         val shown = ArrayList(all)
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown)
+        val adapter = object : ArrayAdapter<Login>(this, 0, shown) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View = loginRow(shown[position])
+        }
         val search = input("Search", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -285,6 +308,23 @@ class AutofillActivity : FragmentActivity() {
             filterTouchesWhenObscured = true
             setOnItemClickListener { _, _, at, _ -> chosen(shown[at]) }
         }, spaced(8, height))
+    }
+
+    private fun loginRow(login: Login) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(64)
+        addView(text(login.title.take(1).uppercase(), 16f, muted = false).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply {
+                setColor(color(R.color.notiq_accent_soft))
+                cornerRadius = dp(12).toFloat()
+            }
+        }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        val words = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(text(login.title, 16f, muted = false))
+        if (login.username.isNotEmpty()) words.addView(text(login.username, 13f))
+        addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
     }
 
     private fun chosen(login: Login) {

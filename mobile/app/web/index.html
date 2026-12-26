@@ -11,15 +11,21 @@
 
 <!-- first download -->
 <section id="setup" class="screen gate" hidden>
-  <img class="logo" src="logo.png" alt="">
-  <h1>Notiq</h1>
-  <p id="setup-lead" class="lead"></p>
   <ol class="steps" aria-label="Setup">
-    <li id="step-connect"><span class="step-dot">1</span>Connect</li>
-    <li id="step-unlock"><span class="step-dot">2</span>Unlock</li>
+    <li id="step-connect">Connect</li>
+    <li id="step-unlock">Unlock</li>
+    <li>Fingerprint</li>
+    <li>Autofill</li>
   </ol>
+  <img class="logo" src="logo.png" alt="">
+  <h1 id="setup-title"></h1>
+  <p id="setup-lead" class="lead"></p>
 
   <div id="setup-connect">
+    <ul class="facts">
+      <li><span data-icon="lock"></span>Encrypted on this phone</li>
+      <li><span data-icon="eye"></span>View and fill only. It never changes your vault.</li>
+    </ul>
     <button id="connect" type="button" class="primary"><span data-icon="cloud"></span>Connect Google Drive</button>
     <p class="hint">Choose the Google account that Notiq on your PC uses. This phone only reads Notiq's own hidden folder and never changes it.</p>
   </div>
@@ -37,6 +43,35 @@
     </form>
     <p class="hint">It is the password you unlock the vault with on your PC. It never leaves this phone.</p>
     <button id="change-account" type="button" class="link">Use another account</button>
+  </div>
+  <p class="status" data-status role="status"></p>
+</section>
+
+<!-- after the first download: two things that can also be done later, in Settings -->
+<section id="onboard" class="screen gate" hidden>
+  <ol class="steps" aria-hidden="true"><li data-done></li><li data-done></li><li id="step-finger"></li><li id="step-autofill"></li></ol>
+  <div id="onboard-finger" hidden>
+    <span class="hero-mark" data-icon="finger"></span>
+    <h1>Unlock with your fingerprint</h1>
+    <p class="lead">Skip typing the master password each time. Enter it once more to turn this on.</p>
+    <form id="onboard-finger-form" autocomplete="off">
+      <label for="onboard-password">Master password</label>
+      <input id="onboard-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="primary">Turn on</button>
+    </form>
+    <button id="onboard-finger-skip" type="button" class="text-button">Not now</button>
+  </div>
+  <div id="onboard-autofill" hidden>
+    <h1>Turn on autofill</h1>
+    <p class="lead">Fill logins in apps and websites. Android asks you to confirm each of these once.</p>
+    <ol class="todo">
+      <li id="todo-android"><span class="todo-mark">1</span><span class="row-text"><span class="row-title">Choose Notiq on Android</span><span class="row-sub">As the phone's autofill service.</span></span></li>
+      <li id="todo-chrome"><span class="todo-mark">2</span><span class="row-text"><span class="row-title">Allow it in Chrome</span><span class="row-sub">Pick “Autofill using another service”, then restart Chrome.</span></span></li>
+    </ol>
+    <div class="onboard-actions">
+      <button id="onboard-go" type="button" class="primary"></button>
+      <button id="onboard-later" type="button" class="text-button">Set up later</button>
+    </div>
   </div>
   <p class="status" data-status role="status"></p>
 </section>
@@ -83,9 +118,10 @@
       <span id="autofill-setup-title" class="row-title"></span>
       <span id="autofill-setup-text" class="row-sub"></span>
       <button id="autofill-setup-go" type="button" class="primary"></button>
-      <button id="autofill-setup-later" type="button" class="plain">Not now</button>
+      <button id="autofill-setup-later" type="button" class="text-button">Not now</button>
     </div>
   </div>
+  <ul id="home-recent" class="items" hidden></ul>
   <ul id="items" class="items"></ul>
   <ul id="recent" class="items" hidden></ul>
   <ul id="codes" class="items" hidden></ul>
@@ -96,13 +132,15 @@
 <section id="detail" class="screen" hidden>
   <header class="bar">
     <button id="back" class="icon" type="button" aria-label="Back to the list" data-icon="back"></button>
-    <div class="bar-title">
-      <h1 id="detail-title"></h1>
-      <p id="detail-sub"></p>
-    </div>
+    <div class="bar-title"></div>
     <button class="icon" type="button" aria-label="Lock" data-icon="lock" data-lock></button>
   </header>
   <p class="status" data-status role="status"></p>
+  <div class="detail-head">
+    <span id="detail-badge"></span>
+    <h1 id="detail-title"></h1>
+    <p id="detail-sub"></p>
+  </div>
   <p id="detail-notice" class="notice" hidden></p>
   <div id="quick" class="quick" hidden></div>
   <div id="totp" class="card totp" hidden>
@@ -127,6 +165,16 @@
     <button class="icon" type="button" aria-label="Lock" data-icon="lock" data-lock></button>
   </header>
   <p class="status" data-status role="status"></p>
+
+  <div id="autofill-section" hidden>
+    <h2>Autofill</h2>
+    <div class="group">
+      <div id="autofill-row" class="row">
+        <span class="row-text"><span class="row-title">Autofill in other apps</span><span id="autofill-note" class="row-sub"></span></span>
+        <button id="set-autofill" type="button" class="plain">Turn on</button>
+      </div>
+    </div>
+  </div>
 
   <h2>Sync</h2>
   <div class="group">
@@ -159,10 +207,6 @@
       <button type="submit" class="primary">Continue</button>
       <button id="finger-cancel" type="button" class="plain">Cancel</button>
     </form>
-    <div id="autofill-row" class="row" hidden>
-      <span class="row-text"><span class="row-title">Autofill in other apps</span><span id="autofill-note" class="row-sub"></span></span>
-      <button id="set-autofill" type="button" class="plain">Turn on</button>
-    </div>
     <div class="row column">
       <span id="label-clipboard" class="row-title">Clear a copied value after</span>
       <div class="choices" data-setting="clipboardS" role="radiogroup" aria-labelledby="label-clipboard">
@@ -258,7 +302,7 @@
 
 <nav id="dock" class="dock" aria-label="Main" hidden>
   <span class="dock-pill" aria-hidden="true"></span>
-  <button type="button" data-tab="home"><span data-icon="home"></span>Home</button>
+  <button type="button" data-tab="home"><span data-icon="home"></span>Vault</button>
   <button type="button" data-tab="recent"><span data-icon="recent"></span>Recent</button>
   <button type="button" data-tab="codes"><span data-icon="shield"></span>Codes</button>
   <button type="button" id="open-settings" data-tab="settings"><span data-icon="settings"></span>Settings</button>

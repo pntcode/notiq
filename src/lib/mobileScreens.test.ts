@@ -277,7 +277,7 @@ describe("phone screens", () => {
     history.replaceState(null, "");
     window.dispatchEvent(new PopStateEvent("popstate"));
     await settle();
-    expect($("list-title").textContent).toBe("Notiq");
+    expect($("list-title").textContent).toBe("Vault");
     expect($("items").hidden).toBe(false);
   });
 
@@ -534,6 +534,27 @@ describe("phone screens", () => {
     expect($("autofill-setup").hidden).toBe(false);
     await click($("autofill-setup-later"));
     expect($("autofill-setup").hidden).toBe(true);
+    invoke.mockImplementation(plain);
+  });
+
+  it("walks through fingerprint and autofill after the first download", async () => {
+    await start({ unlocked: false, hasCopy: false });
+    await click($("connect"));
+    const plain = invoke.getMockImplementation()!;
+    let autofillOn = false;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) => {
+      if (cmd === "vault_refresh") { unlocked = true; hasCopy = true; }
+      if (cmd === "vault_autofill_settings") autofillOn = true;
+      if (cmd === "vault_settings") return { ...((await plain(cmd, args)) as object), autofillOn };
+      return plain(cmd, args);
+    });
+    await submit("setup-form", "setup-password", "right");
+    expect([$("onboard").hidden, $("onboard-finger").hidden]).toEqual([false, false]);
+    await click($("onboard-finger-skip"));
+    expect([$("onboard-finger").hidden, $("onboard-autofill").hidden]).toEqual([true, false]);
+    await click($("onboard-go"));
+    expect($("onboard").hidden).toBe(true);
+    expect(shownScreen()).toEqual(["list"]);
     invoke.mockImplementation(plain);
   });
 
