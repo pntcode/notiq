@@ -22,3 +22,7 @@
 
 # Rust finds these by name (src-tauri/src/autofill.rs).
 -keep class com.trexolab.notiq.vault.autofill.Core { *; }
+
+# Credential Manager finds its Play services provider by name.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

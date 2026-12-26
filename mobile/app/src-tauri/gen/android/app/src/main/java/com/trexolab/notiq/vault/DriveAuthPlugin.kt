@@ -6,6 +6,15 @@ import com.google.android.gms.common.AccountPicker
 import android.app.Activity
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.IntentSenderRequest
+import androidx.core.content.ContextCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -34,9 +43,47 @@ class AuthorizeArgs {
 
 @TauriPlugin
 class DriveAuthPlugin(private val activity: Activity) : Plugin(activity) {
-  /** Google's account picker. It always asks, so another account can be picked after disconnecting. */
+  /**
+   * "Sign in with Google": the sheet with each account's photo. It always asks, so another account can be picked after
+   * disconnecting. Only the account's name is read from the answer; the ID token in it is dropped.
+   *
+   * It needs the Cloud project's web client id (`google_web_client_id`). Without one, or when the sheet can't be
+   * shown, the plain account picker is used.
+   */
   @Command
   fun chooseAccount(invoke: Invoke) {
+    val clientId = activity.getString(R.string.google_web_client_id)
+    if (clientId.isEmpty()) return pickAccount(invoke)
+    val option = GetGoogleIdOption.Builder()
+      .setServerClientId(clientId)
+      .setFilterByAuthorizedAccounts(false)
+      .setAutoSelectEnabled(false)
+      .build()
+    CredentialManager.create(activity).getCredentialAsync(
+      activity,
+      GetCredentialRequest.Builder().addCredentialOption(option).build(),
+      null,
+      ContextCompat.getMainExecutor(activity),
+      object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+        override fun onResult(result: GetCredentialResponse) {
+          val name = try {
+            GoogleIdTokenCredential.createFrom(result.credential.data).id
+          } catch (e: Exception) {
+            return pickAccount(invoke)
+          }
+          invoke.resolve(JSObject().apply { put("account", name) })
+        }
+
+        override fun onError(e: GetCredentialException) {
+          // Closed by the person: chosen nothing. Anything else: the picker.
+          if (e is GetCredentialCancellationException) invoke.resolve(JSObject().apply { put("account", "") })
+          else pickAccount(invoke)
+        }
+      },
+    )
+  }
+
+  private fun pickAccount(invoke: Invoke) {
     val options = AccountPicker.AccountChooserOptions.Builder()
       .setAllowableAccountsTypes(listOf(GOOGLE))
       .setAlwaysShowAccountPicker(true)
