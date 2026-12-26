@@ -116,3 +116,10 @@ Phone: POCO (Xiaomi), test install `com.trexolab.notiq.vault.test`, debug build.
 - Test app me Google Drive sign-in nahi hota (alag package name). Asli vault wale test ke liye Step 2 me iska hal chahiye.
 - Flutter app (eSimplified) apne box ke baare me kuch nahi batati aur ek baar me ek box bhejti hai. Aise focused box par bhi "Unlock Notiq" dikhega, aur user chunega ki username bharna hai ya password. Is wajah se aisi apps ke search box par bhi ye dikh sakta hai.
 - wiredMessage (native app) me fill chala.
+
+## 11. Step 2 ke nateeje (26 December 2026)
+
+- Test app ke liye Google Cloud me alag Android OAuth client bana, to asli vault test app me aaya.
+- Chrome me autofill chala (user ne pushti ki). Abhi koi site matching nahi: saare logins dikhte hain, user chunta hai.
+- Alag se jaanchna baaki: Tests 1, 7, 8 (unlock se pehle kuch na dikhe, galat password ki saanjhi delay, fill ke baad lock). Fingerprint unlock ki pushti bhi baaki.
+- Release build me service band hai (`autofill_ready`), Step 4 ke review tak.
