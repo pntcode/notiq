@@ -2,6 +2,7 @@ package com.trexolab.notiq.vault
 
 import android.accounts.Account
 import android.accounts.AccountManager
+import com.google.android.gms.common.AccountPicker
 import android.app.Activity
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -33,10 +34,14 @@ class AuthorizeArgs {
 
 @TauriPlugin
 class DriveAuthPlugin(private val activity: Activity) : Plugin(activity) {
-  /** Android's own list of Google accounts. It always asks, so another account can be picked after disconnecting. */
+  /** Google's account picker. It always asks, so another account can be picked after disconnecting. */
   @Command
   fun chooseAccount(invoke: Invoke) {
-    val intent = AccountManager.newChooseAccountIntent(null, null, arrayOf(GOOGLE), null, null, null, null)
+    val options = AccountPicker.AccountChooserOptions.Builder()
+      .setAllowableAccountsTypes(listOf(GOOGLE))
+      .setAlwaysShowAccountPicker(true)
+      .build()
+    val intent = AccountPicker.newChooseAccountIntent(options)
     startActivityForResult(invoke, intent, "chosen")
   }
 
