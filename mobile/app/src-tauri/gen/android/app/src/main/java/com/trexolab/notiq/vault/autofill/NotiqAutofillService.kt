@@ -33,6 +33,7 @@ class NotiqAutofillService : AutofillService() {
             .putExtra(AutofillActivity.APP, app)
             .putExtra(AutofillActivity.USERNAME, fields.username)
             .putExtra(AutofillActivity.PASSWORD, fields.password)
+            .putExtra(AutofillActivity.UNKNOWN, fields.unknown)
         // Mutable: Android adds its own extras. The intent names our activity, so nothing else can receive it.
         var flags = PendingIntent.FLAG_CANCEL_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) flags = flags or PendingIntent.FLAG_MUTABLE
@@ -44,6 +45,7 @@ class NotiqAutofillService : AutofillService() {
         val dataset = Dataset.Builder(row).apply {
             fields.username?.let { setValue(it, null) }
             fields.password?.let { setValue(it, null) }
+            fields.unknown?.let { setValue(it, null) }
             setAuthentication(open.intentSender)
         }.build()
         callback.onSuccess(FillResponse.Builder().addDataset(dataset).build())

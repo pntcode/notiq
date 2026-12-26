@@ -114,3 +114,5 @@ Phone: POCO (Xiaomi), test install `com.trexolab.notiq.vault.test`, debug build.
 - App recent apps se band karne ke baad bhi autofill screen se Rust core chala (user ne pushti ki).
 - **Baaki:** kisi native app ke login par abhi check nahi hua.
 - Test app me Google Drive sign-in nahi hota (alag package name). Asli vault wale test ke liye Step 2 me iska hal chahiye.
+- Flutter app (eSimplified) apne box ke baare me kuch nahi batati aur ek baar me ek box bhejti hai. Aise focused box par bhi "Unlock Notiq" dikhega, aur user chunega ki username bharna hai ya password. Is wajah se aisi apps ke search box par bhi ye dikh sakta hai.
+- wiredMessage (native app) me fill chala.

@@ -39,21 +39,28 @@ class AutofillActivity : Activity() {
             filterTouchesWhenObscured = true
         }
         screen.addView(TextView(this).apply { text = core + "\n\nApp: " + intent.getStringExtra(APP) })
-        screen.addView(Button(this).apply {
-            text = "Test text bharo"
+        fun button(label: String, onTap: () -> Unit) = screen.addView(Button(this).apply {
+            text = label
             filterTouchesWhenObscured = true
-            setOnClickListener { fill() }
+            setOnClickListener { onTap() }
         })
+        val unknown = idExtra(UNKNOWN)
+        if (unknown == null) {
+            button("Test text bharo") { fill(listOfNotNull(idExtra(USERNAME)?.to(TEST_USER), idExtra(PASSWORD)?.to(TEST_PASSWORD))) }
+        } else {
+            // The app doesn't say what this box is for.
+            button("Test username bharo") { fill(listOf(unknown to TEST_USER)) }
+            button("Test password bharo") { fill(listOf(unknown to TEST_PASSWORD)) }
+        }
         setContentView(screen)
     }
 
-    private fun fill() {
+    private fun fill(values: List<Pair<AutofillId, String>>) {
         val row = RemoteViews(packageName, android.R.layout.simple_list_item_1)
         row.setTextViewText(android.R.id.text1, "Notiq test")
         @Suppress("DEPRECATION")
         val dataset = Dataset.Builder(row).apply {
-            idExtra(USERNAME)?.let { setValue(it, AutofillValue.forText("notiq-test-user")) }
-            idExtra(PASSWORD)?.let { setValue(it, AutofillValue.forText("notiq-test-password")) }
+            values.forEach { (id, value) -> setValue(id, AutofillValue.forText(value)) }
         }.build()
         setResult(RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset))
         finish()
@@ -66,5 +73,8 @@ class AutofillActivity : Activity() {
         const val APP = "notiq.app"
         const val USERNAME = "notiq.username"
         const val PASSWORD = "notiq.password"
+        const val UNKNOWN = "notiq.unknown"
+        private const val TEST_USER = "notiq-test-user"
+        private const val TEST_PASSWORD = "notiq-test-password"
     }
 }

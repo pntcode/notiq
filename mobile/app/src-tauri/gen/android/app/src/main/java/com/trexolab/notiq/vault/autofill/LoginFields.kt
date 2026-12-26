@@ -9,8 +9,11 @@ import android.view.autofill.AutofillId
 import androidx.annotation.RequiresApi
 import com.trexolab.notiq.vault.BuildConfig
 
-/** The username and password boxes on the screen being filled. */
-class LoginFields(val username: AutofillId?, val password: AutofillId?)
+/**
+ * The username and password boxes on the screen being filled. `unknown` is the focused box of an app that says nothing
+ * about its boxes (Flutter apps): only the person knows which of the two goes in it.
+ */
+class LoginFields(val username: AutofillId?, val password: AutofillId?, val unknown: AutofillId? = null)
 
 private const val MAX_NODES = 2000
 private const val MAX_DEPTH = 60
@@ -21,6 +24,7 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
     var password: AutofillId? = null
     // The last plain text box before the password is taken as the username when nothing says which it is.
     var textBefore: AutofillId? = null
+    var unknown: AutofillId? = null
     var seen = 0
 
     // Another app made this tree: its size and depth are limited.
@@ -32,6 +36,7 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
             Log.d("NotiqFill", "box type=${node.autofillType} input=${node.inputType} hints=${node.autofillHints?.toList()} hint=${node.hint} name=${node.idEntry} class=${node.className}")
         }
         if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
+            if (node.isFocused && saysNothing(node)) unknown = id
             when (kindOf(node)) {
                 Kind.PASSWORD -> if (password == null) {
                     password = id
@@ -45,8 +50,18 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
     }
     for (i in 0 until structure.windowNodeCount) walk(structure.getWindowNodeAt(i).rootViewNode, 0)
 
-    return if (username == null && password == null) null else LoginFields(username, password)
+    return when {
+        username != null || password != null -> LoginFields(username, password)
+        unknown != null -> LoginFields(null, null, unknown)
+        else -> null
+    }
 }
+
+// A real Android text box always has an input type, and a web page's box has its HTML: a search or chat box is not
+// taken for one of these.
+@RequiresApi(Build.VERSION_CODES.O)
+private fun saysNothing(node: AssistStructure.ViewNode) =
+    node.inputType == 0 && node.htmlInfo == null && node.autofillHints.isNullOrEmpty() && node.hint == null
 
 private enum class Kind { USERNAME, PASSWORD, TEXT }
 
