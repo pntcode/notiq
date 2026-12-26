@@ -123,3 +123,9 @@ Phone: POCO (Xiaomi), test install `com.trexolab.notiq.vault.test`, debug build.
 - Chrome me autofill chala (user ne pushti ki). Abhi koi site matching nahi: saare logins dikhte hain, user chunta hai.
 - Alag se jaanchna baaki: Tests 1, 7, 8 (unlock se pehle kuch na dikhe, galat password ki saanjhi delay, fill ke baad lock). Fingerprint unlock ki pushti bhi baaki.
 - Release build me service band hai (`autofill_ready`), Step 4 ke review tak.
+
+## 12. Step 3 ke nateeje (26 December 2026)
+
+- Chrome me saved site par sirf uske logins aaye (user ne pushti ki).
+- Alag se jaanchna baaki: Firefox, bina saved login wali site, Settings ki autofill row. Brave aur Edge phone me nahi hain.
+- Kotlin rules ke tests: `gradlew testUniversalDebugUnitTest` (browser certificate, doosri site ka frame).
