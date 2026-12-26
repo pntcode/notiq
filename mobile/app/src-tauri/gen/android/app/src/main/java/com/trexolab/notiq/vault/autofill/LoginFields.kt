@@ -3,9 +3,11 @@ package com.trexolab.notiq.vault.autofill
 import android.app.assist.AssistStructure
 import android.os.Build
 import android.text.InputType
+import android.util.Log
 import android.view.View
 import android.view.autofill.AutofillId
 import androidx.annotation.RequiresApi
+import com.trexolab.notiq.vault.BuildConfig
 
 /** The username and password boxes on the screen being filled. */
 class LoginFields(val username: AutofillId?, val password: AutofillId?)
@@ -25,6 +27,10 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
     fun walk(node: AssistStructure.ViewNode, depth: Int) {
         if (++seen > MAX_NODES || depth > MAX_DEPTH) return
         val id = node.autofillId
+        // Debug builds only, to see why a form wasn't recognised: what a box says about itself, never what is in it.
+        if (BuildConfig.DEBUG && id != null && node.autofillType != View.AUTOFILL_TYPE_NONE) {
+            Log.d("NotiqFill", "box type=${node.autofillType} input=${node.inputType} hints=${node.autofillHints?.toList()} hint=${node.hint} name=${node.idEntry} class=${node.className}")
+        }
         if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
             when (kindOf(node)) {
                 Kind.PASSWORD -> if (password == null) {
@@ -44,6 +50,8 @@ fun findLoginFields(structure: AssistStructure): LoginFields? {
 
 private enum class Kind { USERNAME, PASSWORD, TEXT }
 
+private val USERNAME_WORDS = listOf("email", "e-mail", "username", "user name")
+
 @RequiresApi(Build.VERSION_CODES.O)
 private fun kindOf(node: AssistStructure.ViewNode): Kind {
     val hints = node.autofillHints?.map { it.lowercase() }.orEmpty()
@@ -55,8 +63,12 @@ private fun kindOf(node: AssistStructure.ViewNode): Kind {
         || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
         || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
         || (kind == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
-    if (secret || html["type"] == "password" || hints.any { it.contains("password") }) return Kind.PASSWORD
+    // Flutter apps often give no input type and no autofill hint: only the placeholder or the view's name says.
+    val label = listOfNotNull(node.hint, node.idEntry, html["name"], html["id"]).joinToString(" ").lowercase()
+    if (secret || html["type"] == "password" || hints.any { it.contains("password") }
+        || label.contains("password") || label.contains("passcode")) return Kind.PASSWORD
     val named = html["autocomplete"] == "username" || html["type"] == "email"
+        || USERNAME_WORDS.any { label.contains(it) }
         || hints.any { it.contains("username") || it.contains("email") }
         || (kind == InputType.TYPE_CLASS_TEXT && (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS))
