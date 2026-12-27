@@ -49,7 +49,7 @@ Notiq is for developers who look after their own VPS and servers. Save a server 
 | **Markdown editor** | Live (write and read in one pane), Source (Monaco) and Preview. Tables, task lists, Mermaid, LaTeX and `[[wiki links]]`. Tabs, 18 themes, plain `.md` files on your disk. `Ctrl+K` finds anything, and each note lists the notes that link to it. Edits protected files such as `hosts` after you allow administrator access. |
 | **Vault Sync** | Optional. Use one vault on all your PCs, end-to-end encrypted through your own Google Drive. Off until you turn it on. |
 | **Browser autofill** | A browser extension fills logins and passkeys, and shows 2-step codes; every fill is approved in Notiq. |
-| **Android app** | View and copy your vault logins and 2-step codes on your phone, through your synced vault. [Download the APK](https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk) (64-bit). |
+| **Android app** | View and copy your vault logins and 2-step codes on your phone, and autofill logins in apps and browsers, through your synced vault. [Download the APK](https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk) (64-bit). |
 | **Whiteboard** | An Excalidraw canvas beside your notes. |
 | **Terminal, sticky notes, command palette** | A shell under your notes, sticky notes that float above other windows, and `Ctrl+Shift+P` for everything. |
 | **AI, only if you want it** | Off by default. Run it locally with Ollama, or use Ollama Cloud, OpenRouter, NVIDIA NIM or any OpenAI-compatible service with your own key. |

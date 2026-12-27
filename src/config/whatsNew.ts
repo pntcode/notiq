@@ -32,25 +32,11 @@ export const RELEASES_URL = "https://github.com/trexolab-solution/notiq/releases
 
 export const WHATS_NEW_SLIDES: WhatsNewSlide[] = [
   {
-    id: "editor",
+    id: "phone-autofill",
     group: "new",
-    demo: "editor",
-    title: "Notes from other people are safer",
-    body: "HTML in a note can no longer restyle the app, draw forms over it or hide text in a command block. Edit Markdown with a live preview as before.",
-  },
-  {
-    id: "vault",
-    group: "new",
-    demo: "vault",
-    title: "Tighter access to your files",
-    body: "Previews can no longer reach your SSH, GnuPG, AWS and Kubernetes folders, and the app window cannot write to Windows Startup. Libraries got security updates too.",
-  },
-  {
-    id: "share",
-    group: "new",
-    demo: "share",
-    title: "Phone Share uses HTTPS",
-    body: "WebDAV sharing now uses HTTPS unless you turn it off. If an app on your phone refuses the certificate, switch HTTPS off in the sharing panel.",
+    demo: "autofill",
+    title: "Autofill on your Android phone",
+    body: "Tap a login box in an app or browser on your phone, unlock and pick the login. On your PC the browser extension fills logins and passkeys as before.",
   },
   {
     id: "rootapprove",
@@ -222,12 +208,5 @@ export const WHATS_NEW_SLIDES: WhatsNewSlide[] = [
     demo: "servers",
     title: "Servers, terminal and files in one place",
     body: "Open an SSH terminal or the file manager from a saved server. Upload, download, edit and zip, with no extra login.",
-  },
-  {
-    id: "autofill",
-    group: "also",
-    demo: "autofill",
-    title: "Autofill in your browser",
-    body: "The Notiq extension fills logins and passkeys in Chrome and Edge. Every fill asks you first, and the vault stays on your PC.",
   },
 ];
