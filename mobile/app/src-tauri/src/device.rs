@@ -31,6 +31,15 @@ mod android {
         pub visible: bool,
     }
 
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct Autofill {
+        pub available: bool,
+        pub on: bool,
+        pub chrome_off: bool,
+        pub needs_background: bool,
+    }
+
     #[derive(serde::Serialize)]
     pub struct Bars {
         pub light: bool,
@@ -77,6 +86,50 @@ pub async fn visible<R: Runtime>(_app: &AppHandle<R>) -> bool {
     }
     #[allow(unreachable_code)]
     false
+}
+
+/// How far autofill is set up.
+#[derive(Clone, Copy)]
+pub struct AutofillState {
+    /// Notiq is the phone's autofill service.
+    pub on: bool,
+    /// Chrome is set to use only its own autofill.
+    pub chrome_off: bool,
+    /// This phone freezes background apps, and Notiq isn't exempt.
+    pub needs_background: bool,
+}
+
+/// None where this build or phone has no autofill.
+pub async fn autofill_state<R: Runtime>(_app: &AppHandle<R>) -> Option<AutofillState> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::Manager;
+        let handle = _app.state::<android::Handle<R>>();
+        let got = handle.0.run_mobile_plugin_async::<android::Autofill>("autofill", ()).await.ok()?;
+        return got.available.then_some(AutofillState { on: got.on, chrome_off: got.chrome_off, needs_background: got.needs_background });
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
+/// Opens the next setup screen (Android's, then Chrome's) and waits for the person to come back.
+pub async fn autofill_settings<R: Runtime>(_app: &AppHandle<R>) {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::Manager;
+        let handle = _app.state::<android::Handle<R>>();
+        let _ = handle.0.run_mobile_plugin_async::<serde_json::Value>("autofillSettings", ()).await;
+    }
+}
+
+/// Opens Notiq's page in the phone's settings and waits for the person to come back.
+pub async fn background_settings<R: Runtime>(_app: &AppHandle<R>) {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::Manager;
+        let handle = _app.state::<android::Handle<R>>();
+        let _ = handle.0.run_mobile_plugin_async::<serde_json::Value>("backgroundSettings", ()).await;
+    }
 }
 
 pub async fn insets<R: Runtime>(_app: &AppHandle<R>) -> Insets {

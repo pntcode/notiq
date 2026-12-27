@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The page's background colour (web/style.css), so nothing flashes before it is drawn. -->
-    <color name="notiq_bg">#FFF8FAFC</color>
+    <!-- The same colours as the page (web/style.css), so nothing flashes and both look like one app. -->
+    <color name="notiq_bg">#FFF7F6FA</color>
+    <color name="notiq_surface">#FFFFFFFF</color>
+    <color name="notiq_text">#FF1B1A22</color>
+    <color name="notiq_muted">#FF605D6B</color>
+    <color name="notiq_line">#FFE6E3ED</color>
+    <color name="notiq_accent">#FF5B3FC4</color>
+    <color name="notiq_accent_text">#FFFFFFFF</color>
+    <color name="notiq_accent_soft">#FFECE7FB</color>
+    <color name="notiq_scrim">#80080610</color>
 </resources>

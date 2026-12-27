@@ -34,6 +34,21 @@ class OpenArgs {
   lateinit var data: String
 }
 
+/** The sealed vault key, as the app and the autofill screen both open it. */
+internal object VaultKeyStore {
+  const val STORE = "AndroidKeyStore"
+  const val ALIAS = "notiq-vault-fingerprint"
+  const val MODE = "AES/GCM/NoPadding"
+
+  /** The cipher to hand to the fingerprint check; null when there is no key that still works. */
+  fun openCipher(iv: String): Cipher? = try {
+    val key = KeyStore.getInstance(STORE).apply { load(null) }.getKey(ALIAS, null) as SecretKey?
+    key?.let { Cipher.getInstance(MODE).apply { init(Cipher.DECRYPT_MODE, it, GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP))) } }
+  } catch (e: Exception) {
+    null
+  }
+}
+
 /**
  * Fingerprint unlock. A key is made inside the phone's secure hardware; it can be used only right after a strong
  * biometric check, and it stops existing when a fingerprint is added. It seals the vault key once, and opens it again
@@ -167,8 +182,8 @@ class FingerprintPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private companion object {
-    const val STORE = "AndroidKeyStore"
-    const val ALIAS = "notiq-vault-fingerprint"
-    const val MODE = "AES/GCM/NoPadding"
+    const val STORE = VaultKeyStore.STORE
+    const val ALIAS = VaultKeyStore.ALIAS
+    const val MODE = VaultKeyStore.MODE
   }
 }

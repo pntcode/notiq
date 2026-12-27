@@ -56,6 +56,19 @@ let settings = { autoLockS: 60, lockOnBackground: true, clipboardS: 30, theme: "
 let fingerprintAvailable = false;
 let leaveLockWatched = true;
 let fingerprintOn = false;
+/** null where there is no autofill. */
+let autofillOn = null;
+let autofillChromeOff = false;
+/** The phone may freeze Notiq in the background, so autofill gets no answer. */
+let autofillBackground = false;
+/** Android doesn't say whether the person changed that; that they were there is kept. */
+const BACKGROUND_KEY = "autofillBackgroundSeen";
+/** Set while the autofill step of the first start isn't finished: leaving for a settings screen locks. */
+const PENDING_KEY = "autofillPending";
+const kept = (key) => { try { return localStorage.getItem(key) === "1"; } catch (e) { return false; } };
+const keep = (key, on) => { try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (e) { /* not kept */ } };
+/** "Not now" on the setup card: kept on this phone. Settings still offers it. */
+const SETUP_LATER_KEY = "autofillLater";
 let refreshedMs = 0;
 let listTab = "home"; // the dock's choice: "home", "recent", "codes" or "settings"
 let codesTimer = null;
@@ -64,11 +77,11 @@ const codes = new Map();
 let syncFailed = false; // the app's own refresh, after unlocking, didn't get through
 let sessions = 0; // goes up at every lock
 let siteIcons = {}; // by website host, as data addresses; only when the setting is on. Dropped at lock.
-const SCREENS = ["setup", "locked", "list", "detail", "settings", "drive"];
+const SCREENS = ["setup", "onboard", "locked", "list", "detail", "settings", "drive"];
 /** How far in each screen is: it says which way a change of screen moves. */
-const DEPTH = { setup: 0, locked: 0, list: 1, detail: 2, settings: 2, drive: 3 };
+const DEPTH = { setup: 0, onboard: 1, locked: 0, list: 1, detail: 2, settings: 2, drive: 3 };
 /** The screens that show something of an unlocked vault. */
-const OPEN_SCREENS = ["list", "detail", "settings", "drive"];
+const OPEN_SCREENS = ["onboard", "list", "detail", "settings", "drive"];
 const inside = () => OPEN_SCREENS.some((id) => !$(id).hidden);
 /** Goes up whenever what is on screen is thrown away, so a late answer is dropped. */
 let view = 0;
@@ -136,6 +149,7 @@ function screen(name) {
   if (name !== "list") stopCodes();
   // Nor does a password typed in Settings wait for whoever comes back to it.
   if (name !== "settings") fingerForm(false);
+  if (name !== "onboard") $("onboard-password").value = "";
 }
 
 /** Takes everything that came out of the vault off the page. */
@@ -157,7 +171,7 @@ function forget() {
   closeConfirm();
   clearDrive();
   closeDisconnect();
-  for (const id of ["items", "recent", "chips", "fields", "quick", "codes", "passkeys"]) $(id).replaceChildren();
+  for (const id of ["home-recent", "detail-badge", "items", "recent", "chips", "fields", "quick", "codes", "passkeys"]) $(id).replaceChildren();
   $("passkeys").hidden = true;
   $("stale").hidden = true;
   $("stale").textContent = "";
@@ -273,8 +287,12 @@ async function openList(summary) {
   drawStrip();
   drawChips();
   drawItems();
-  screen("list");
+  // The first-start steps stay up; the list is drawn behind them.
+  if ($("onboard").hidden) screen("list");
   drawTabs();
+  drawAutofillSetup();
+  // Set up elsewhere since last looked: not waited for. An unfinished first start goes on where it was.
+  loadSettings().then(() => { drawAutofillSetup(); if (kept(PENDING_KEY) && inside() && $("onboard").hidden && !$("list").hidden) onboard("autofill"); }, () => {});
   loadIcons(); // not waited for
 }
 
@@ -437,8 +455,16 @@ function drawItems() {
   rows.push(...drawLevel(treeOf(shown), "", narrowed));
   rows.forEach((li, n) => li.style.setProperty("--i", String(Math.min(n, 10))));
   $("items").replaceChildren(...rows);
+  drawHomeRecent(narrowed);
   $("empty").hidden = shown.length > 0;
   $("empty").textContent = items.length === 0 ? "This vault has nothing in it yet." : "Nothing matches.";
+}
+
+/** The last two things used, above everything else. Not while searching or filtering. */
+function drawHomeRecent(narrowed) {
+  const used = narrowed ? [] : recentUses().map((u) => items.find((i) => i.id === u.id)).filter(Boolean).slice(0, 2);
+  $("home-recent").replaceChildren(...(used.length ? [make("li", "section-title", "Recently used"), ...used.map((i) => drawRow(i, true)), ...($("items").querySelector(".section-title") ? [] : [make("li", "section-title", "All items")])] : []));
+  $("home-recent").hidden = used.length === 0 || listTab !== "home";
 }
 
 /** The picture in front of a row: the website's icon or first letter for a login of a site, else what kind it is. */
@@ -483,6 +509,7 @@ async function openEntry(id) {
   remember(id);
   stopCodes();
   drawPasskeys(d.passkeys || []);
+  $("detail-badge").replaceChildren(badgeOf(items.find((i) => i.id === id) || { kind: d.kind, title: d.title }));
   $("detail-title").textContent = d.title;
   $("detail-sub").textContent = [KINDS[kindOf(d.kind)][0], d.folder].filter(Boolean).join(" · ");
   $("detail-notice").textContent = d.notice || "";
@@ -605,7 +632,7 @@ function drawRecent() {
   $("empty").textContent = words.length ? "Nothing matches." : "What you open or copy shows up here.";
 }
 
-const TITLES = { home: "Notiq", recent: "Recent", codes: "Codes" };
+const TITLES = { home: "Vault", recent: "Recent", codes: "Codes" };
 
 const DOCK = ["home", "recent", "codes", "settings"];
 
@@ -620,7 +647,7 @@ function markDock() {
 /** What a tab shows comes in from the side it lies on in the dock. */
 function slideIn(from, to) {
   const way = DOCK.indexOf(to) > DOCK.indexOf(from) ? "slide-from-right" : "slide-from-left";
-  const views = { home: ["chips", "sync-strip", "items"], recent: ["recent"], codes: ["codes"] }[to] || [];
+  const views = { home: ["chips", "sync-strip", "home-recent", "items"], recent: ["recent"], codes: ["codes"] }[to] || [];
   for (const id of views) {
     const el = $(id);
     el.classList.remove("slide-from-right", "slide-from-left");
@@ -633,10 +660,12 @@ function slideIn(from, to) {
 function drawTabs() {
   if (listTab === "settings") listTab = "home";
   markDock();
+  drawAutofillSetup();
   $("list-title").textContent = TITLES[listTab];
   const home = listTab === "home";
   document.querySelector("#list .bar-logo").hidden = !home;
   for (const id of ["chips", "sync-strip", "items"]) $(id).hidden = !home;
+  if (!home) $("home-recent").hidden = true;
   $("recent").hidden = listTab !== "recent";
   $("codes").hidden = listTab !== "codes";
   if (!home) $("stale").hidden = true; else drawStrip();
@@ -949,8 +978,10 @@ function drawSetup() {
   const done = !!connected;
   $("setup-connect").hidden = done;
   $("setup-unlock").hidden = !done;
-  $("setup-lead").textContent = done ? "Google Drive is connected. Unlock your vault to bring it to this phone."
-    : "Your vault from Google Drive, to view and copy on this phone.";
+  $("setup-title").textContent = done ? "Unlock your vault" : "Your vault, on your phone";
+  $("setup-lead").textContent = done ? "Enter the master password you use on your PC."
+    : "Fill logins, copy passwords and read 2-step codes from the vault you made on your PC.";
+  $("setup").querySelector(".logo").hidden = done;
   const [first, second] = [$("step-connect"), $("step-unlock")];
   first.toggleAttribute("data-done", done);
   (done ? second : first).setAttribute("aria-current", "step");
@@ -984,6 +1015,9 @@ async function loadSettings() {
   if (!got) return;
   settings = got.settings;
   fingerprintAvailable = got.fingerprintAvailable;
+  autofillOn = got.autofillOn ?? null;
+  autofillChromeOff = got.autofillChromeOff === true;
+  autofillBackground = got.autofillBackground === true;
   leaveLockWatched = got.leaveLockWatched !== false;
   // The warning stays unless the Rust side says this is not a test build.
   const release = got.testBuild === false;
@@ -991,6 +1025,86 @@ async function loadSettings() {
   document.documentElement.classList.toggle("release", release);
   $("about-version").textContent = got.version ? `Version ${got.version}` : "";
   applyTheme();
+}
+
+/** The card on the list that walks through what is still missing, one screen at a time. */
+function drawAutofillSetup() {
+  let later = false;
+  try { later = localStorage.getItem(SETUP_LATER_KEY) === "1"; } catch (e) { /* asked again */ }
+  const missing = needsAutofill();
+  $("autofill-setup").hidden = later || !missing || listTab !== "home";
+  const [title, words, go] = !autofillOn
+    ? ["Fill logins in other apps", "Choose Notiq as the phone's autofill service. Android asks you to confirm.", "Turn on autofill"]
+    : autofillChromeOff
+      ? ["One more step for Chrome", "In Chrome's settings choose “Autofill using another service”, then let Chrome restart.", "Open Chrome settings"]
+      : ["Keep autofill ready", "This phone freezes apps in the background. Turn on “Autostart” and set Battery saver to “No restrictions”.", "Open app settings"];
+  $("autofill-setup-title").textContent = title;
+  $("autofill-setup-text").textContent = words;
+  $("autofill-setup-go").textContent = go;
+}
+
+/** Opens the next setup screen, then looks again at what is on. */
+async function setUpAutofill() {
+  if (autofillOn === true && !autofillChromeOff && needsBackground()) return openBattery();
+  try { await invoke("vault_autofill_settings"); } catch (e) { /* the card stays */ }
+  await lookAgain();
+}
+
+async function openBattery() {
+  keep(BACKGROUND_KEY, true); // before leaving: going there locks
+  try { await invoke("vault_background_settings"); } catch (e) { /* Settings still offers it */ }
+  await lookAgain();
+}
+
+async function lookAgain() {
+  try { await loadSettings(); } catch (e) { return; }
+  drawAutofillSetup();
+  if (!$("settings").hidden) drawSettings();
+  if (!$("onboard").hidden) onboard("autofill");
+}
+
+// ── after the first download ──
+
+/** Which of the two optional steps is up: "finger", "autofill" or neither. */
+let onboarding = null;
+
+const needsBackground = () => autofillBackground && !kept(BACKGROUND_KEY);
+const needsAutofill = () => autofillOn === false || (autofillOn === true && (autofillChromeOff || needsBackground()));
+
+async function startOnboarding() {
+  try { await loadSettings(); } catch (e) { return; }
+  if (!inside()) return;
+  onboard(!fingerprintOn && fingerprintAvailable ? "finger" : "autofill");
+}
+
+/** Shows a step, or goes on to the vault when nothing is left to set up. */
+function onboard(step) {
+  onboarding = step === "autofill" && !needsAutofill() ? null : step;
+  if (step === "autofill") keep(PENDING_KEY, !!onboarding);
+  if (!onboarding) { if (!$("onboard").hidden) screen("list"); window.scrollTo(0, 0); return; }
+  $("onboard-finger").hidden = step !== "finger";
+  $("onboard-autofill").hidden = step !== "autofill";
+  for (const [id, on] of [["step-finger", step === "finger"], ["step-autofill", step === "autofill"]]) {
+    if (on) $(id).setAttribute("aria-current", "step"); else $(id).removeAttribute("aria-current");
+  }
+  $("step-finger").toggleAttribute("data-done", step === "autofill");
+  if (step === "autofill") drawTodo();
+  screen("onboard");
+  window.scrollTo(0, 0);
+}
+
+function drawTodo() {
+  const done = [autofillOn === true, autofillOn === true && !autofillChromeOff];
+  [$("todo-android"), $("todo-chrome")].forEach((li, n) => {
+    li.toggleAttribute("data-done", done[n]);
+    const mark = li.querySelector(".todo-mark");
+    if (done[n]) setIcon(mark, "check"); else mark.textContent = String(n + 1);
+  });
+  $("todo-background").hidden = !autofillBackground;
+  $("todo-background").toggleAttribute("data-done", !needsBackground());
+  if (!needsBackground()) setIcon($("todo-background").querySelector(".todo-mark"), "check");
+  else $("todo-background").querySelector(".todo-mark").textContent = "3";
+  $("onboard-go").textContent = !autofillOn ? "Turn on autofill" : autofillChromeOff ? "Open Chrome settings" : "Open app settings";
 }
 
 function drawSettings() {
@@ -1002,6 +1116,13 @@ function drawSettings() {
   $("set-icons").setAttribute("aria-checked", String(!!settings.siteIcons));
   $("background-note").textContent = leaveLockWatched ? "Another app, home, or screen off"
     : "Android isn't reporting this on this phone. Rely on the time above and lock by hand.";
+  $("autofill-section").hidden = autofillOn === null;
+  $("background-row").hidden = !(autofillOn && autofillBackground);
+  $("set-autofill").hidden = autofillOn === true && !autofillChromeOff;
+  $("set-autofill").textContent = autofillOn ? "Open Chrome" : "Turn on";
+  $("autofill-note").textContent = !autofillOn ? "Fill logins after you unlock. Nothing is saved or changed."
+    : autofillChromeOff ? "On, but Chrome isn't using it. In Chrome's settings, choose “Autofill using another service”."
+      : "On. Change it in the phone's settings.";
   $("set-finger").setAttribute("aria-checked", String(fingerprintOn));
   $("set-finger").disabled = !fingerprintOn && !fingerprintAvailable;
   $("finger-note").textContent = fingerprintOn ? "On. A new fingerprint on the phone or a new master password turns it off."
@@ -1138,7 +1259,9 @@ $("change-account").addEventListener("click", () => {
 $("setup-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const password = take("setup-password");
-  run("Downloading your vault…", () => invoke("vault_refresh", { password }), "Your vault is on this phone.", ev.target.querySelector('[type="submit"]'));
+  let downloaded = false;
+  run("Downloading your vault…", async () => { await invoke("vault_refresh", { password }); downloaded = true; }, "Your vault is on this phone.", ev.target.querySelector('[type="submit"]'))
+    .then(() => { if (downloaded) startOnboarding(); });
 });
 $("unlock-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -1198,6 +1321,13 @@ $("set-finger").addEventListener("click", async () => {
   fingerForm(false);
   await run("", async () => { await invoke("vault_fingerprint_disable"); }, "Fingerprint unlock is off.");
 });
+$("set-autofill").addEventListener("click", setUpAutofill);
+$("set-battery").addEventListener("click", openBattery);
+$("autofill-setup-go").addEventListener("click", setUpAutofill);
+$("autofill-setup-later").addEventListener("click", () => {
+  try { localStorage.setItem(SETUP_LATER_KEY, "1"); } catch (e) { /* asked again */ }
+  $("autofill-setup").hidden = true;
+});
 $("finger-cancel").addEventListener("click", () => fingerForm(false));
 $("finger-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -1205,6 +1335,22 @@ $("finger-form").addEventListener("submit", (ev) => {
   run("Waiting for your fingerprint…", async () => { await withFinger("vault_fingerprint_enable", { password }); fingerForm(false); }, "Fingerprint unlock is on.", ev.target.querySelector('[type="submit"]'));
 });
 $("finger-unlock").addEventListener("click", unlockByFinger);
+$("onboard-finger-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const password = take("onboard-password");
+  let on = false;
+  run("Waiting for your fingerprint…", async () => { await withFinger("vault_fingerprint_enable", { password }); on = true; }, "Fingerprint unlock is on.", ev.target.querySelector('[type="submit"]'))
+    .then(() => { if (on && inside()) onboard("autofill"); });
+});
+$("onboard-finger-skip").addEventListener("click", () => { $("onboard-password").value = ""; say(""); onboard("autofill"); });
+$("onboard-go").addEventListener("click", setUpAutofill);
+$("onboard-later").addEventListener("click", () => {
+  keep(SETUP_LATER_KEY, true);
+  keep(PENDING_KEY, false);
+  onboarding = null;
+  screen("list");
+  drawTabs();
+});
 
 // A touch keeps the vault open. The Rust side keeps the time; this only says that someone is here.
 let lastTouch = 0;

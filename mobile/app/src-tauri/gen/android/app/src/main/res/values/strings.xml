@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">"Notiq"</string>
     <string name="main_activity_title">"Notiq"</string>
+    <!-- The Cloud project's "Web application" OAuth client id (not a secret), for the "Sign in with Google" sheet. -->
+    <string name="google_web_client_id" translatable="false"></string>
 </resources>

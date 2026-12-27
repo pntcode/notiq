@@ -25,7 +25,8 @@ use crate::sync::seal::META_NAME;
 use crate::vault_core::{self as vc, VaultError, VaultKey, VaultMeta, VAULT_ID_LEN};
 use crate::vault_db::{self as vdb, Db};
 use crate::vault_totp::TotpNow;
-use crate::view::{self, Detail, Item};
+use crate::site::Page;
+use crate::view::{self, Detail, Item, LoginChoice};
 
 const COPY_FILE: &str = "vault-copy.nqp";
 const ATTEMPTS_FILE: &str = "unlock-attempts.json";
@@ -212,11 +213,21 @@ pub struct VaultApp {
     /// Device ids the last refresh reported as gone, and those the user has since accepted.
     gone: Vec<String>,
     accepted: Vec<String>,
+    /// The copy is never written (the autofill screen).
+    read_only: bool,
 }
+
+/// The app and the autofill screen are two `VaultApp`s in one process, sharing the count of wrong passwords.
+static ATTEMPTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 impl VaultApp {
     pub fn new(dir: PathBuf) -> VaultApp {
-        VaultApp { dir, open: None, active: None, revision: 0, epoch: 0, refreshing: false, gone: Vec::new(), accepted: Vec::new() }
+        VaultApp { dir, open: None, active: None, revision: 0, epoch: 0, refreshing: false, gone: Vec::new(), accepted: Vec::new(), read_only: false }
+    }
+
+    /// One that never rewrites the copy: expired items are still left out of what it shows.
+    pub(crate) fn read_only(dir: PathBuf) -> VaultApp {
+        VaultApp { read_only: true, ..VaultApp::new(dir) }
     }
 
     fn copy_path(&self) -> PathBuf {
@@ -275,6 +286,17 @@ impl VaultApp {
 
     pub fn items(&self) -> Result<Vec<Item>, AppError> {
         Ok(view::items(self.db()?))
+    }
+
+    /// Every login, without its password.
+    pub fn logins(&self) -> Result<Vec<LoginChoice>, AppError> {
+        Ok(view::logins(self.db()?))
+    }
+
+    /// The logins to offer for a web page. None for a name that isn't a plain host.
+    pub fn logins_for(&self, web_domain: &str) -> Result<Vec<LoginChoice>, AppError> {
+        let db = self.db()?;
+        Ok(Page::new(web_domain).map(|page| view::logins_for(db, &page)).unwrap_or_default())
     }
 
     /// One entry, secret values left out.
@@ -532,6 +554,7 @@ impl VaultApp {
     }
 
     fn count_failure(&self, now_ms: u64) -> Result<(), AppError> {
+        let _one = ATTEMPTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let before = self.attempts(now_ms);
         self.save_attempts(&Attempts { failures: before.failures.saturating_add(1), last_ms: now_ms.max(before.last_ms) })
     }
@@ -633,6 +656,9 @@ impl VaultApp {
             self.revision += 1;
         }
         // Saved when something went (so it leaves the disk) or when an hour has passed; tried again until it works.
+        if self.read_only {
+            return Ok(());
+        }
         if !open.unsaved && open.payload.db.seen_ms <= open.payload.seen.seen_ms.saturating_add(3_600_000) {
             return Ok(());
         }

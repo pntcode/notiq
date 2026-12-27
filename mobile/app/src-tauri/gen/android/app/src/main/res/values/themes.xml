@@ -3,4 +3,11 @@
     <style name="Theme.notiq_vault" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/notiq_bg</item>
     </style>
+    <!-- The autofill screen: see-through, so the app being filled stays behind the sheet. -->
+    <style name="Theme.notiq_autofill" parent="Theme.notiq_vault">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

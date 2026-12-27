@@ -29,6 +29,8 @@ android {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
+            // A test install beside the real app: set NOTIQ_TEST_ID_SUFFIX=.test (Drive sign-in won't work in it).
+            System.getenv("NOTIQ_TEST_ID_SUFFIX")?.let { applicationIdSuffix = it }
             isJniDebuggable = true
             isMinifyEnabled = false
             packaging {
@@ -76,6 +78,10 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     // Google's authorization for the Drive app folder (DriveAuthPlugin.kt).
     implementation("com.google.android.gms:play-services-auth:21.6.0")
+    // The "Sign in with Google" sheet for choosing the account (DriveAuthPlugin.kt).
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")

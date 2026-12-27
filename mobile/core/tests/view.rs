@@ -206,3 +206,21 @@ fn a_kind_the_phone_doesnt_know_is_never_shown_as_a_note() {
     let id = id_of(&db, "config");
     assert!(value_of(&db, &id, "text").is_some());
 }
+
+#[test]
+fn a_page_is_offered_only_its_own_logins_and_no_secret() {
+    use notiq_core::site::Page;
+    use notiq_core::view::logins_for;
+    let db = vault();
+    let found = |host: &str| logins_for(&db, &Page::new(host).unwrap());
+    // The main address, a subdomain of it and an extra address.
+    for host in ["mail.example.com", "x.mail.example.com", "accounts.example.org"] {
+        let got = found(host);
+        assert_eq!(got.iter().map(|c| c.title.as_str()).collect::<Vec<_>>(), ["Mail"], "{host}");
+        let sent = serde_json::to_string(&got).unwrap();
+        assert!(HIDDEN.iter().all(|h| !sent.contains(h)));
+    }
+    for host in ["example.com", "evil.com", "mail.example.com.evil.com", "box.example.net"] {
+        assert!(found(host).is_empty(), "{host}");
+    }
+}

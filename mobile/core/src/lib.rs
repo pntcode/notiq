@@ -37,10 +37,12 @@ pub mod vault_share {
     pub use crate::vault_share_policy::SharePolicy;
 }
 
+pub mod autofill;
 pub mod drive;
 pub mod icons;
 pub mod session;
 pub mod settings;
+pub mod site;
 pub mod sync;
 pub mod view;
 

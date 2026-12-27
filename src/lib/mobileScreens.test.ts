@@ -277,7 +277,7 @@ describe("phone screens", () => {
     history.replaceState(null, "");
     window.dispatchEvent(new PopStateEvent("popstate"));
     await settle();
-    expect($("list-title").textContent).toBe("Notiq");
+    expect($("list-title").textContent).toBe("Vault");
     expect($("items").hidden).toBe(false);
   });
 
@@ -520,6 +520,55 @@ describe("phone screens", () => {
     expect(($("change-account") as HTMLButtonElement).disabled).toBe(true);
     done();
     await settle();
+    invoke.mockImplementation(plain);
+  });
+
+  it("offers autofill setup on the list until it is on or put off", async () => {
+    await start({ unlocked: true, hasCopy: true });
+    expect($("autofill-setup").hidden).toBe(true);
+    const plain = invoke.getMockImplementation()!;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) =>
+      cmd === "vault_settings" ? { ...((await plain(cmd, args)) as object), autofillOn: false } : plain(cmd, args));
+    await click($("autofill-setup-go"));
+    expect(calls.some(([c]) => c === "vault_autofill_settings")).toBe(true);
+    expect($("autofill-setup").hidden).toBe(false);
+    await click($("autofill-setup-later"));
+    expect($("autofill-setup").hidden).toBe(true);
+    invoke.mockImplementation(plain);
+  });
+
+  it("walks through fingerprint and autofill after the first download", async () => {
+    await start({ unlocked: false, hasCopy: false });
+    await click($("connect"));
+    const plain = invoke.getMockImplementation()!;
+    let autofillOn = false;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) => {
+      if (cmd === "vault_refresh") { unlocked = true; hasCopy = true; }
+      if (cmd === "vault_autofill_settings") autofillOn = true;
+      if (cmd === "vault_settings") return { ...((await plain(cmd, args)) as object), autofillOn };
+      return plain(cmd, args);
+    });
+    await submit("setup-form", "setup-password", "right");
+    expect([$("onboard").hidden, $("onboard-finger").hidden]).toEqual([false, false]);
+    await click($("onboard-finger-skip"));
+    expect([$("onboard-finger").hidden, $("onboard-autofill").hidden]).toEqual([true, false]);
+    await click($("onboard-go"));
+    expect($("onboard").hidden).toBe(true);
+    expect(shownScreen()).toEqual(["list"]);
+    invoke.mockImplementation(plain);
+  });
+
+  it("goes on with autofill setup after the lock, and asks a freezing phone to keep Notiq ready", async () => {
+    localStorage.setItem("autofillPending", "1");
+    const plain = invoke.getMockImplementation()!;
+    invoke.mockImplementation(async (cmd: string, args?: Record<string, unknown>) =>
+      cmd === "vault_settings" ? { ...((await plain(cmd, args)) as object), autofillOn: true, autofillBackground: true } : plain(cmd, args));
+    await start({ unlocked: true, hasCopy: true });
+    expect([$("onboard").hidden, $("todo-background").hidden]).toEqual([false, false]);
+    await click($("onboard-go"));
+    expect(calls.some(([c]) => c === "vault_background_settings")).toBe(true);
+    expect($("onboard").hidden).toBe(true);
+    expect(localStorage.getItem("autofillPending")).toBeNull();
     invoke.mockImplementation(plain);
   });
 
