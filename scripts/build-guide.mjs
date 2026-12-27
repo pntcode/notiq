@@ -160,7 +160,7 @@ export async function render() {
 <meta property="og:description" content="Every part of Notiq in a few steps each: notes, vault, sync, phone app, SSH, terminal, file manager, tunnels and autofill.">
 <meta property="og:url" content="${SITE}/guide.html">
 <meta property="og:image" content="${SITE}/og.png">
-<meta property="og:image:alt" content="Notiq desktop Markdown editor with its encrypted Secure Vault">
+<meta property="og:image:alt" content="Notiq: your servers, passwords and notes in one app on your own PC">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Notiq guide: get started, step by step">
 <meta name="twitter:description" content="Every part of Notiq in a few steps each.">

@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notiq: Open-Source SSH Client, Server Dashboard &amp; Password Manager</title>
-<meta name="description" content="Free, open-source SSH client, SFTP file manager, server dashboard and offline password manager for Windows and Linux, with a Markdown editor.">
+<title>Notiq: Open-Source SSH Client, Password Manager &amp; Markdown Notes</title>
+<meta name="description" content="Free, open-source app for Windows and Linux: SSH terminal, SFTP, server dashboard, offline encrypted password manager and Markdown notes. No account.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="TrexoLab">
-<meta name="keywords" content="markdown editor, markdown notes app, offline password manager, open source password manager, encrypted vault, SSH client, SSH key manager, SFTP file manager, SSH tunnel, server monitor, TOTP authenticator, local-first notes, Windows, Linux">
 <link rel="canonical" href="https://trexolab-solution.github.io/notiq/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -15,232 +14,265 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Notiq">
 <meta property="og:url" content="https://trexolab-solution.github.io/notiq/">
-<meta property="og:title" content="Notiq: Open-Source SSH Client, Server Dashboard &amp; Password Manager">
-<meta property="og:description" content="Your servers, SSH keys and passwords in one free, open-source desktop app. On your own PC, no account, no telemetry.">
+<meta property="og:title" content="Notiq: Open-Source SSH Client, Password Manager &amp; Markdown Notes">
+<meta property="og:description" content="Free, open-source app for Windows and Linux: SSH terminal, SFTP, server dashboard, offline encrypted password manager and Markdown notes. No account.">
 <meta property="og:image" content="https://trexolab-solution.github.io/notiq/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Notiq desktop Markdown editor with its encrypted Secure Vault">
+<meta property="og:image:alt" content="Notiq: your servers, passwords and notes in one app on your own PC">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Notiq: Open-Source SSH Client, Server Dashboard &amp; Password Manager">
-<meta name="twitter:description" content="Your servers, SSH keys and passwords in one free, open-source desktop app. On your own PC, no account, no telemetry.">
+<meta name="twitter:title" content="Notiq: Open-Source SSH Client, Password Manager &amp; Markdown Notes">
+<meta name="twitter:description" content="Free, open-source app for Windows and Linux: SSH terminal, SFTP, server dashboard, offline encrypted password manager and Markdown notes. No account.">
 <meta name="twitter:image" content="https://trexolab-solution.github.io/notiq/og.png">
-<meta name="twitter:image:alt" content="Notiq desktop Markdown editor with its encrypted Secure Vault">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0a1222">
+<meta name="twitter:image:alt" content="Notiq: your servers, passwords and notes in one app on your own PC">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b2fb5">
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://trexolab-solution.github.io/notiq/#app",
+   "name": "Notiq",
+   "description": "Free, open-source app for Windows and Linux: SSH terminal, SFTP, server dashboard, offline encrypted password manager and Markdown notes. No account.",
+   "url": "https://trexolab-solution.github.io/notiq/",
+   "image": "https://trexolab-solution.github.io/notiq/og.png",
+   "screenshot": [
+    "https://trexolab-solution.github.io/notiq/shots/servers.webp",
+    "https://trexolab-solution.github.io/notiq/shots/vault.webp",
+    "https://trexolab-solution.github.io/notiq/shots/editor.webp",
+    "https://trexolab-solution.github.io/notiq/shots/sync.webp"
+   ],
+   "inLanguage": "en",
+   "applicationCategory": "ProductivityApplication",
+   "applicationSubCategory": "Markdown editor, password manager and SSH client",
+   "operatingSystem": "Windows, Linux, Android (companion)",
+   "softwareVersion": "0.36.2",
+   "dateModified": "2026-12-27",
+   "keywords": "markdown editor, password manager, SSH client, SFTP file manager, encrypted vault, TOTP, offline, open source",
+   "installUrl": "https://github.com/trexolab-solution/notiq/releases/latest",
+   "releaseNotes": "https://github.com/trexolab-solution/notiq/releases/latest",
+   "softwareHelp": "https://trexolab-solution.github.io/notiq/guide.html",
+   "isAccessibleForFree": true,
+   "license": "https://github.com/trexolab-solution/notiq/blob/main/LICENSE",
+   "downloadUrl": "https://github.com/trexolab-solution/notiq/releases/latest",
+   "codeRepository": "https://github.com/trexolab-solution/notiq",
+   "sameAs": [
+    "https://github.com/trexolab-solution/notiq"
+   ],
+   "featureList": [
+    "Markdown editor with live preview and split view",
+    "Whiteboard",
+    "Encrypted vault for passwords, SSH keys, cards and private notes",
+    "Built-in SSH terminal and SFTP file manager for saved servers, with compress and extract",
+    "WebDAV sharing: open a folder of your computer on your phone over Wi-Fi",
+    "Share chosen vault items with someone: their own password, an import limit, and items that remove themselves",
+    "Two-step (TOTP) codes",
+    "Browser autofill extension, with experimental passkey support",
+    "Server monitor for Linux servers on saved SSH entries: CPU, memory, swap and disks",
+    "Use saved SSH servers from PowerShell, Command Prompt and VS Code Remote-SSH without the key leaving the vault (Windows)",
+    "SSH tunnels: open up to 32 local ports at once that lead to ports on a saved server",
+    "Android app to view, copy and autofill vault logins and two-step codes",
+    "Updates download in the background; restart to finish",
+    "Vault items open read-only until you press Edit",
+    "Optional end-to-end encrypted sync to Google Drive",
+    "Server dashboard: every saved SSH server in one grid with live CPU, memory, disk and uptime",
+    "Your own folders beside the server's, with upload of only what is new or changed",
+    "Search notes, vault entries, servers and commands with Ctrl+K",
+    "AI with Ollama, Ollama Cloud, OpenRouter, NVIDIA NIM or any OpenAI-compatible provider, off by default",
+    "Open and save files that need administrator or root access, after you allow it",
+    "Works offline, no account, no telemetry"
+   ],
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "author": {
+    "@id": "https://trexolab-solution.github.io/notiq/#org"
+   },
+   "publisher": {
+    "@id": "https://trexolab-solution.github.io/notiq/#org"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://trexolab-solution.github.io/notiq/#website",
+   "url": "https://trexolab-solution.github.io/notiq/",
+   "name": "Notiq",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://trexolab-solution.github.io/notiq/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://trexolab-solution.github.io/notiq/#faq-ld",
+   "mainEntity": [
     {
-      "@type": "SoftwareApplication",
-      "@id": "https://trexolab-solution.github.io/notiq/#app",
-      "name": "Notiq",
-      "description": "Free, open-source SSH client, SFTP file manager, server dashboard and offline password manager for Windows and Linux, with a Markdown editor.",
-      "url": "https://trexolab-solution.github.io/notiq/",
-      "image": "https://trexolab-solution.github.io/notiq/og.png",
-      "screenshot": "https://trexolab-solution.github.io/notiq/og.png",
-      "inLanguage": "en",
-      "applicationCategory": "ProductivityApplication",
-      "applicationSubCategory": "Markdown editor, password manager and SSH client",
-      "operatingSystem": "Windows, Linux, Android (view and copy companion)",
-      "softwareVersion": "0.36.2",
-      "dateModified": "2026-12-27",
-      "keywords": "markdown editor, password manager, SSH client, SFTP file manager, encrypted vault, TOTP, offline, open source",
-      "installUrl": "https://github.com/trexolab-solution/notiq/releases/latest",
-      "releaseNotes": "https://github.com/trexolab-solution/notiq/releases/latest",
-      "softwareHelp": "https://trexolab-solution.github.io/notiq/guide.html",
-      "isAccessibleForFree": true,
-      "license": "https://github.com/trexolab-solution/notiq/blob/main/LICENSE",
-      "downloadUrl": "https://github.com/trexolab-solution/notiq/releases/latest",
-      "codeRepository": "https://github.com/trexolab-solution/notiq",
-      "sameAs": [
-        "https://github.com/trexolab-solution/notiq"
-      ],
-      "featureList": [
-        "Markdown editor with live preview and split view",
-        "Whiteboard",
-        "Encrypted vault for passwords, SSH keys, cards and private notes",
-        "Built-in SSH terminal and SFTP file manager for saved servers, with compress and extract",
-        "WebDAV sharing: open a folder of your computer on your phone over Wi-Fi",
-        "Share chosen vault items with someone: their own password, an import limit, and items that remove themselves",
-        "Two-step (TOTP) codes",
-        "Browser autofill extension, with experimental passkey support",
-        "Server monitor for Linux servers on saved SSH entries: CPU, memory, swap and disks",
-        "Use saved SSH servers from PowerShell, Command Prompt and VS Code Remote-SSH without the key leaving the vault (Windows)",
-        "SSH tunnels: open up to 32 local ports at once that lead to ports on a saved server",
-        "Android app to view and copy vault logins and two-step codes",
-        "Updates download in the background; restart to finish",
-        "Vault items open read-only until you press Edit",
-        "Optional end-to-end encrypted sync to Google Drive",
-        "Server dashboard: every saved SSH server in one grid with live CPU, memory, disk and uptime",
-        "Your own folders beside the server's, with upload of only what is new or changed",
-        "Search notes, vault entries, servers and commands with Ctrl+K",
-        "AI with Ollama, Ollama Cloud, OpenRouter, NVIDIA NIM or any OpenAI-compatible provider, off by default",
-        "Open and save files that need administrator or root access, after you allow it",
-        "Works offline, no account, no telemetry"
-      ],
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "author": {
-        "@id": "https://trexolab-solution.github.io/notiq/#org"
-      },
-      "publisher": {
-        "@id": "https://trexolab-solution.github.io/notiq/#org"
-      }
+     "@type": "Question",
+     "name": "Is Notiq free and open source?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Notiq is free and open source under the MIT license. There is no account to create and no telemetry. The source code is on GitHub."
+     }
     },
     {
-      "@type": "WebSite",
-      "@id": "https://trexolab-solution.github.io/notiq/#website",
-      "url": "https://trexolab-solution.github.io/notiq/",
-      "name": "Notiq",
-      "inLanguage": "en",
-      "publisher": {
-        "@id": "https://trexolab-solution.github.io/notiq/#org"
-      }
+     "@type": "Question",
+     "name": "Where is my vault stored?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "In one encrypted file, vault.nqdb, on your own computer. Nothing leaves your machine unless you turn on the optional Vault Sync with your own Google Drive, and then only the encrypted file is uploaded."
+     }
     },
     {
-        "@type": "FAQPage",
-        "@id": "https://trexolab-solution.github.io/notiq/#faq-ld",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Is Notiq free and open source?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes. Notiq is free and open source under the MIT license. There is no account to create and no telemetry. The source code is on GitHub."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Where is my vault stored?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "In one encrypted file, vault.nqdb, on your own computer. Nothing leaves your machine unless you turn on the optional Vault Sync with your own Google Drive, and then only the encrypted file is uploaded."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "How is the vault encrypted?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Your master password is stretched with Argon2id (64 MiB, 3 passes) into a key that wraps a random 256-bit vault key. The database is sealed with XChaCha20-Poly1305 using a fresh random nonce on every save."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Does Notiq work offline?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes. Notiq is local-first: the editor, whiteboard and vault all work without an internet connection. Network access is only used for the features you turn on, such as vault sync, update checks or AI."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Which systems does Notiq run on?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Windows (.exe and .msi installers) and Linux (AppImage, .deb and .rpm). There is no macOS installer yet; macOS can be built from source."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can Notiq fill my passwords in the browser?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes. The Notiq Autofill extension for Chrome, Edge, Brave and Firefox fills and saves logins with your vault. Every fill and every save is approved inside Notiq, and passwords never leave your computer. It can also save and use passkeys (experimental). The extension is not in a browser store yet, so you load it from the folder that ships with Notiq."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I import passwords from another password manager?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes. You can import logins from Chrome, Edge, Brave, Bitwarden or KeePass CSV files, or any CSV with a column mapping, with a preview and duplicate handling."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What if I forget my master password?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "When you create the vault you get a recovery key, shown once, that unlocks the same vault. If you lose both the master password and the recovery key, the vault cannot be recovered."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I use my saved SSH servers from PowerShell, Command Prompt or VS Code?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes, on Windows. Turn on Use from your own terminal on an SSH entry, then run ssh with the entry's name or pick it in VS Code Remote-SSH. Notiq asks you to allow each new connection, shows which program started it, and signs in itself, so your key and password stay in the vault. Notiq has to be running."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can an AI agent run commands as root on my server?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Only the ones you approve. A small helper on your Linux server sends each root command to Notiq, which shows it and waits for your master password or Windows Hello. The sudo password is never given to the agent. This is experimental: try it on a test server first, and give the agent its own user without sudo."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What is the SSH tunnel?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "A tunnel opens a port on your PC that leads to a port on one of your saved servers, so a database tool or browser here can reach a service there. One server can have several tunnels (up to 32), opened together or closed one by one. Set them up from the SSH entry; they are saved for next time. By default they keep running when the vault locks, and a switch on the tunnel closes them with the lock instead. Any program or web page on your PC can use an open tunnel port, so forward only services that ask for a login."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is there a phone app?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes, an Android app (64-bit) that opens your synced vault with your master password and lets you view and copy logins and two-step codes. It needs Vault Sync, and it is view and copy only for now. Download the APK from the Download section of this site, then follow the phone chapter of the guide."
-                }
-            },
-            {"@type": "Question", "name": "Can I use Notiq as an SSH client and SFTP file manager?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Notiq has its own SSH client, so there is nothing to install. A saved server opens in a terminal or in a file manager over SFTP, and the server dashboard shows live CPU, memory, disk and uptime for your saved Linux servers."}},
-            {"@type": "Question", "name": "Is Notiq an offline password manager?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Passwords, 2-step (TOTP) codes, SSH keys, cards and private notes are kept in one encrypted file on your computer, behind your master password. It works without an internet connection or an account."}},
-            {"@type": "Question", "name": "Does Notiq work with my existing Markdown files?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Notiq opens and saves plain .md files on your own disk, with Source, Preview and Split views, tables, task lists, Mermaid diagrams, LaTeX and [[wiki links]]."}},
-            {
-                "@type": "Question",
-                "name": "Where is the step-by-step guide?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "On the website at guide.html, and inside the app: Settings, General, Guide, or Ctrl+Shift+P and Open the Guide."
-                }
-            }
-        ]
+     "@type": "Question",
+     "name": "How is the vault encrypted?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Your master password is stretched with Argon2id (64 MiB, 3 passes) into a key that wraps a random 256-bit vault key. The database is sealed with XChaCha20-Poly1305 using a fresh random nonce on every save."
+     }
     },
     {
-      "@type": "Organization",
-      "@id": "https://trexolab-solution.github.io/notiq/#org",
-      "name": "TrexoLab",
-      "url": "https://github.com/trexolab-solution",
-      "logo": "https://trexolab-solution.github.io/notiq/logo.png",
-      "sameAs": [
-        "https://github.com/trexolab-solution"
-      ]
+     "@type": "Question",
+     "name": "Does Notiq work offline?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Notiq is local-first: the editor, whiteboard and vault all work without an internet connection. Network access is only used for the features you turn on, such as vault sync, update checks or AI."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which systems does Notiq run on?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows (.exe and .msi installers) and Linux (AppImage, .deb and .rpm). There is no macOS installer yet; macOS can be built from source."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can Notiq fill my passwords in the browser?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The Notiq Autofill extension for Chrome, Edge, Brave and Firefox fills and saves logins with your vault. Every fill and every save is approved inside Notiq, and passwords never leave your computer. It can also save and use passkeys (experimental). The extension is not in a browser store yet, so you load it from the folder that ships with Notiq."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I import passwords from another password manager?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. You can import logins from Chrome, Edge, Brave, Bitwarden or KeePass CSV files, or any CSV with a column mapping, with a preview and duplicate handling."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What if I forget my master password?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "When you create the vault you get a recovery key, shown once, that unlocks the same vault. If you lose both the master password and the recovery key, the vault cannot be recovered."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use my saved SSH servers from PowerShell, Command Prompt or VS Code?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, on Windows. Turn on Use from your own terminal on an SSH entry, then run ssh with the entry's name or pick it in VS Code Remote-SSH. Notiq asks you to allow each new connection, shows which program started it, and signs in itself, so your key and password stay in the vault. Notiq has to be running."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can an AI agent run commands as root on my server?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only the ones you approve. A small helper on your Linux server sends each root command to Notiq, which shows it and waits for your master password or Windows Hello. The sudo password is never given to the agent. This is experimental: try it on a test server first, and give the agent its own user without sudo."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the SSH tunnel?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A tunnel opens a port on your PC that leads to a port on one of your saved servers, so a database tool or browser here can reach a service there. One server can have several tunnels (up to 32), opened together or closed one by one. Set them up from the SSH entry; they are saved for next time. By default they keep running when the vault locks, and a switch on the tunnel closes them with the lock instead. Any program or web page on your PC can use an open tunnel port, so forward only services that ask for a login."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there a phone app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, an Android app (64-bit) that opens your synced vault with your master password. You can view and copy logins and two-step codes, and fill logins with Android autofill once you turn it on. It needs Vault Sync, and you cannot edit the vault on the phone yet. Download the APK from the Download section of this site, then follow the phone chapter of the guide."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use Notiq as an SSH client and SFTP file manager?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Notiq has its own SSH client, so there is nothing to install. A saved server opens in a terminal or in a file manager over SFTP, and the server dashboard shows live CPU, memory, disk and uptime for your saved Linux servers."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is Notiq an offline password manager?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Passwords, 2-step (TOTP) codes, SSH keys, cards and private notes are kept in one encrypted file on your computer, behind your master password. It works without an internet connection or an account."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does Notiq work with my existing Markdown files?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Notiq opens and saves plain .md files on your own disk, with Source, Preview and Split views, tables, task lists, Mermaid diagrams, LaTeX and [[wiki links]]."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where is the step-by-step guide?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On the website at guide.html, and inside the app: Settings, General, Guide, or Ctrl+Shift+P and Open the Guide."
+     }
     }
-  ]
+   ]
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://trexolab-solution.github.io/notiq/#org",
+   "name": "TrexoLab",
+   "url": "https://github.com/trexolab-solution",
+   "logo": "https://trexolab-solution.github.io/notiq/logo.png",
+   "sameAs": [
+    "https://github.com/trexolab-solution"
+   ]
+  },
+  {
+   "@type": "VideoObject",
+   "@id": "https://trexolab-solution.github.io/notiq/#video",
+   "name": "Notiq in 30 seconds",
+   "description": "Save a server, open its terminal and files, and watch your servers on one dashboard.",
+   "thumbnailUrl": "https://trexolab-solution.github.io/notiq/notiq-demo.jpg",
+   "contentUrl": "https://trexolab-solution.github.io/notiq/notiq-demo.mp4",
+   "uploadDate": "2026-12-27T00:00:00+05:30"
+  }
+ ]
 }
 </script>
 <script>
-/* Apply the saved theme before first paint (no flash). */
 (function(){try{var t=localStorage.getItem('notiq-site-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.classList.add('js');})();
 </script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
-
-<!-- Icon sprite: lucide-style line icons, drawn inline. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
@@ -301,792 +333,143 @@
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   </defs>
 </svg>
-
-<header class="site-head sealed-field" id="top">
+<header class="site-head sealed-field">
   <div class="head-in">
     <a class="brand" href="./" aria-label="Notiq home"><img src="logo.png" alt="" width="28" height="28"><span>Notiq</span></a>
     <nav class="nav" aria-label="Primary">
       <a href="#servers">Servers</a>
-      <a href="#vault">Vault</a>
-      <a href="#features">Editor</a>
-      <a href="#webdav">WebDAV</a>
-      <a href="#sync">Sync</a>
-      <a href="#autofill">Autofill</a>
+      <a href="#vault">Passwords</a>
+      <a href="#features">Notes</a>
       <a href="#security">Security</a>
       <a href="guide.html">Guide</a>
-      <a href="#download">Download</a>
-      <a href="privacy.html">Privacy</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="head-actions">
-      <a class="icon-link" href="https://github.com/trexolab-solution/notiq" aria-label="Notiq on GitHub"><svg class="i"><use href="#i-github"/></svg><span class="gh-label">GitHub</span></a>
-      <button class="icon-btn theme-toggle" type="button" id="themeToggle" aria-label="Switch to light theme" title="Toggle theme">
-        <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
-      </button>
+      <a class="icon-link" href="https://github.com/trexolab-solution/notiq" aria-label="Notiq on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span class="gh-label">GitHub</span></a>
+      <button class="icon-btn theme-toggle" type="button" id="themeToggle" aria-label="Switch theme" title="Toggle theme"><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M6.4 17.6l-1.5 1.5M19.1 4.9l-1.5 1.5"/></svg><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       <a class="btn btn-gold btn-sm head-dl" href="#download">Download</a>
     </div>
   </div>
 </header>
 
 <main id="main">
-
-<!-- ═════════════ HERO ═════════════ -->
-<section class="hero sealed-field" aria-labelledby="hero-title">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Open-source SSH client, server dashboard and password manager</p>
-      <h1 id="hero-title">Your servers and keys, kept on your own machine.</h1>
-      <p class="lead">Save a server once, then open its terminal or files in one click. SSH keys and passwords stay in one encrypted file on your computer, and Markdown notes sit beside them. No account needed.</p>
+<section class="cover sealed-field" aria-labelledby="hero-title">
+  <div class="container">
+    <h1 id="hero-title">Servers, passwords and notes. One app on your own PC.</h1>
+    <div class="cover-row">
+      <p class="lede">Notiq is a free, open-source SSH client, offline password manager and Markdown editor for Windows and Linux. No account, no telemetry.</p>
       <div class="cta">
-        <a class="btn btn-gold btn-lg" id="heroDownload" href="https://github.com/trexolab-solution/notiq/releases/latest"><svg class="i"><use href="#i-download"/></svg><span id="heroDownloadLabel">Download Notiq</span></a>
-        <a class="btn btn-line btn-lg" href="https://github.com/trexolab-solution/notiq"><svg class="i"><use href="#i-github"/></svg>View source</a>
+        <a class="btn btn-gold btn-lg" id="heroDownload" href="https://github.com/trexolab-solution/notiq/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span id="heroDownloadLabel">Download Notiq</span></a>
+        <a class="btn btn-line btn-lg" href="https://github.com/trexolab-solution/notiq">View source</a>
       </div>
-      <dl class="facts">
-        <div><dt>Runs on</dt><dd>Windows, Linux; macOS from source</dd></div>
-        <div><dt>License</dt><dd>MIT, open source</dd></div>
-        <div><dt>Account</dt><dd>None needed</dd></div>
-        <div><dt>Telemetry</dt><dd>None</dd></div>
-      </dl>
     </div>
-
-    <div class="hero-stage" id="heroStage">
-      <figure class="win hero-win" id="heroWin" aria-label="Animated preview: a note is written in Notiq, shown as rendered Markdown, then locked into the encrypted vault file.">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-modes"><span class="is-on">Notes</span><span>Whiteboard</span></span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body hero-body" aria-hidden="true">
-          <aside class="mock-side">
-            <div class="side-h">Explorer</div>
-            <div class="side-row"><svg class="i k-folder"><use href="#i-folder-open"/></svg>Projects</div>
-            <div class="side-row in1 is-sel" id="heroFileRow"><svg class="i"><use href="#i-note"/></svg><span id="heroFileName">server-notes.md</span></div>
-            <div class="side-row in1"><svg class="i"><use href="#i-note"/></svg>roadmap.md</div>
-            <div class="side-row in1"><svg class="i"><use href="#i-note"/></svg>meeting-oct.md</div>
-            <div class="side-h side-h2"><svg class="i k-gold" id="heroVaultIcon"><use href="#i-lock-open"/></svg>Secure Vault</div>
-            <div class="side-row"><svg class="i k-ssh"><use href="#i-ssh"/></svg>Staging box</div>
-            <div class="side-row"><svg class="i k-login"><use href="#i-login"/></svg>GitHub</div>
-            <div class="side-row hero-new" id="heroVaultRow"><svg class="i k-note"><use href="#i-note"/></svg>Prod server</div>
-          </aside>
-          <div class="mock-main">
-            <div class="tabbar">
-              <span class="tab is-on"><svg class="i tab-ic" id="heroTabIcon"><use href="#i-note"/></svg><span id="heroTabName">server-notes.md</span></span>
-              <span class="tab">roadmap.md</span>
-              <span class="tab-tools"><span class="seg mini"><span>Source</span><span class="is-on">Split</span><span>Preview</span></span><span class="lock-btn" id="heroLockBtn"><svg class="i"><use href="#i-lock"/></svg>Lock</span></span>
-            </div>
-            <div class="split" id="heroSplit">
-              <pre class="src" id="heroSrc"><span class="md-h"># Prod server</span>
-Deploy with <span class="md-b">**zero downtime**</span>.
-
-<span class="md-li">-</span> host: prod-1.example.com
-<span class="md-li">-</span> user: deploy
-<span class="md-li">-</span> <span class="md-wl">[[Runbook]]</span> for rollbacks</pre>
-              <div class="prev md" id="heroPrev"><div class="md-h1">Prod server</div><p>Deploy with <strong>zero downtime</strong>.</p><ul><li>host: prod-1.example.com</li><li>user: deploy</li><li><span class="wikilink">Runbook</span> for rollbacks</li></ul></div>
-              <div class="sealed" id="heroSealed">
-                <div class="sealed-chip"><svg class="i"><use href="#i-lock"/></svg><span>vault.nqdb</span></div>
-                <pre class="sealed-hex" id="heroHex"></pre>
-                <p class="sealed-cap">Sealed with XChaCha20-Poly1305</p>
-              </div>
-            </div>
-            <div class="statusbar"><span id="heroStatus">Markdown</span><span>UTF-8</span><span class="sb-right" id="heroWords">17 words</span></div>
-          </div>
-        </div>
-      </figure>
+    <div class="binder">
+      <div class="tabs" role="tablist" aria-label="See Notiq at work">
+        <button role="tab" id="t-servers" aria-controls="p-servers" aria-selected="true" class="t-servers">Servers</button>
+        <button role="tab" id="t-vault" aria-controls="p-vault" aria-selected="false" tabindex="-1" class="t-vault">Passwords</button>
+        <button role="tab" id="t-editor" aria-controls="p-editor" aria-selected="false" tabindex="-1" class="t-notes">Notes</button>
+      </div>
+      <div class="pages">
+        <div role="tabpanel" id="p-servers" aria-labelledby="t-servers" class="page t-servers"><img src="shots/servers.webp" width="1600" height="1002" alt="Notiq SSH server entry with a live server monitor showing CPU, memory and disks" fetchpriority="high"></div>
+        <div role="tabpanel" id="p-vault" aria-labelledby="t-vault" class="page t-vault" hidden><img src="shots/vault.webp" width="1600" height="1000" alt="Notiq encrypted password vault with folders and a saved login" loading="lazy" decoding="async"></div>
+        <div role="tabpanel" id="p-editor" aria-labelledby="t-editor" class="page t-notes" hidden><img src="shots/editor.webp" width="1600" height="1000" alt="Notiq Markdown editor in split view with source and preview" loading="lazy" decoding="async"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ═════════════ DEMO ═════════════ -->
 <section class="band" id="demo" aria-labelledby="demo-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="demo-title">See it in 30 seconds</h2>
-      <p>Save a server, open its terminal and files, then watch them all on the dashboard. Notiq’s own interface, with sample servers.</p>
-    </div>
-    <video id="demoVideo" controls muted loop playsinline preload="metadata" poster="notiq-demo.jpg" width="1280" height="800" style="display:block;width:100%;height:auto;max-width:1000px;margin:0 auto;border-radius:14px">
+  <div class="container narrow">
+    <h2 id="demo-title">See it in 30 seconds</h2>
+    <p class="lede">Save a server, open its terminal and files, then watch them all on the dashboard. Notiq’s own interface with sample servers.</p>
+    <video id="demoVideo" controls muted playsinline preload="none" poster="notiq-demo.jpg" width="1000" height="654">
       <source src="notiq-demo.mp4" type="video/mp4">
       <a href="notiq-demo.gif">Watch the demo as a GIF</a>
     </video>
-    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("demoVideo").play().catch(function () {});</script>
   </div>
 </section>
 
-<!-- ═════════════ SERVERS ═════════════ -->
-<section class="band band-alt" id="servers" aria-labelledby="servers-title">
-  <div class="container split-grid flip">
-    <div class="copy">
-      <h2 id="servers-title">Open, browse and watch your saved servers</h2>
-      <p>Notiq has its own SSH client, so there is nothing to install. Pick a server from the vault and it signs in with the key or password you saved: in the terminal, or in a file manager over SFTP.</p>
-      <ul class="ticks">
-        <li>Browse, edit and save files on the server without leaving Notiq</li>
-        <li>Select with a click-and-drag band, see Properties (size of a folder, owner, permissions), and compress to zip or extract an archive on the server</li>
-        <li>Drag files and folders in and out, or paste files you copied in Explorer</li>
-        <li>Deleted items go to the server’s Trash first, so you can restore them</li>
-        <li>Replace or keep both when a name is taken; it reconnects by itself if the link drops</li>
-        <li>Host keys are confirmed once and remembered, and a changed key is refused</li>
-        <li><b>Your own terminal and VS Code (Windows):</b> run <code>ssh name</code> and Notiq signs in with the saved key or password after you allow it. The key never leaves the vault. Off until you turn it on, and off again when Notiq quits</li>
-        <li><b>Root commands you approve (Linux servers, experimental):</b> an AI agent asks, a small window shows the command and why, and it runs only after your master password or Windows Hello. The sudo password never goes to the agent. <a href="guide.html#root-commands">How to set it up</a></li>
-        <li><b>Server dashboard:</b> every saved SSH server in one grid with live CPU, memory, fullest disk and uptime. A new server’s key is never trusted without you</li>
-        <li><b>This PC beside the server:</b> drag files across, or Sync to upload only what is new or changed. Nothing is deleted on the server</li>
-        <li>Save command snippets per server, open a server from an <code>ssh://Name</code> link in a note, and run shell code blocks with a Run button</li>
-        <li><b>SSH tunnels:</b> open ports on this PC that lead to ports on the server, several at once, saved for next time. By default they keep running when the vault locks; a switch closes them with the lock instead. Anything on this PC can use that port, so forward only services that ask for a login</li>
-        <li><b>Server monitor for Linux servers:</b> a saved SSH entry shows CPU and load, memory, swap and disks with live graphs, plus host name, system, kernel, uptime and processor. While in view it signs in by itself and runs one fixed read-only command; after a failed sign-in or <b>Disconnect</b> it waits for you</li>
-      </ul>
-    </div>
+<section class="divider d-servers" id="servers" aria-labelledby="servers-title">
+  <p class="tab" aria-hidden="true">Servers</p>
+  <div class="container spread">
     <div>
-      <figure class="win" aria-label="The remote file manager showing a server’s home folder">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-title">Files · Oracle vps1</span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body col fm" aria-hidden="true">
-          <div class="fm-path">
-            <span class="fm-ib"><svg class="i" aria-hidden="true" style="transform:rotate(-90deg)"><use href="#i-arrow"/></svg></span>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></span>
-            <span class="fm-crumbs">/ home / <b>ubuntu</b></span>
-            <span class="fm-filter"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Filter</span>
-          </div>
-          <div class="fm-tools">
-            <span class="fm-ib"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-download"/></svg></span>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
-            <i class="sep"></i>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>
-            <i class="sep"></i>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></span>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>
-            <span class="fm-ib"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></span>
-            <span class="fm-hint">Drag files here to upload</span>
-          </div>
-          <div class="fm-head"><span>Name</span><span>Size</span><span>Modified</span></div>
-          <div class="fm-row"><span><svg class="i k-folder" aria-hidden="true"><use href="#i-folder"/></svg>app</span><span></span><span>13 Nov, 09:12</span></div>
-          <div class="fm-row is-sel"><span><svg class="i k-folder" aria-hidden="true"><use href="#i-folder"/></svg>backups</span><span></span><span>12 Nov, 23:40</span></div>
-          <div class="fm-row"><span><svg class="i k-folder" aria-hidden="true"><use href="#i-folder"/></svg>logs</span><span></span><span>13 Nov, 11:03</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>deploy.sh</span><span>2.1 KB</span><span>10 Nov, 18:22</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>nginx.conf</span><span>4.8 KB</span><span>8 Nov, 07:15</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>notes.md</span><span>912 B</span><span>2 Nov, 14:50</span></div>
-          <div class="fm-xfer">
-            <div class="fm-xfer-h">Uploading 2 items</div>
-            <div class="fm-xfer-r"><span>site.zip</span><span class="fm-bar"><i style="width:68%"></i></span></div>
-            <div class="fm-xfer-r"><span>photos</span><span class="fm-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></div>
-          </div>
-        </div>
-        <div class="statusbar" aria-hidden="true"><span>6 items</span><span class="sb-right">Connected</span></div>
-      </figure>
+      <h2 id="servers-title">Your servers, one click from open</h2>
+      <p class="lede">Notiq has its own SSH client, so there is nothing else to install. Save a server once with its key or password.</p>
+      <dl class="facts"><div><dt>Terminal and files</dt><dd>A saved server opens in Notiq’s own SSH terminal or an SFTP file manager. Edit remote files, drag and drop, compress and extract, restore from the server’s Trash.</dd></div><div><dt>Server dashboard</dt><dd>Every saved SSH server in one grid: CPU, memory, fullest disk and uptime for Linux servers.</dd></div><div><dt>Your own terminal</dt><dd>On Windows, run <code>ssh name</code> or use VS Code Remote-SSH. You allow each connection and the key stays in the vault.</dd></div><div><dt>SSH tunnels</dt><dd>Open ports on this PC that lead to ports on a server, several at once, saved for next time.</dd></div><div><dt>Root commands you approve</dt><dd>Experimental, Linux: an AI agent asks, you see the command, it runs after your master password or Windows Hello.</dd></div></dl>
     </div>
+    <figure class="sheet"><img src="shots/servers.webp" width="1600" height="1002" alt="Notiq SSH server entry with a live server monitor showing CPU, memory and disks" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
-<!-- ═════════════ EDITOR ═════════════ -->
-<section class="band band-editor" id="features" aria-labelledby="editor-title">
-  <div class="container split-grid">
-    <div class="copy">
-      <h2 id="editor-title">A Markdown editor with VS Code’s engine underneath</h2>
-      <p>Notiq’s editor is Monaco, tuned for Markdown. Write in Source, read in Preview, or keep both side by side in Split. Tables, task lists, Mermaid diagrams, LaTeX and <code>[[wiki links]]</code> all render as you type.</p>
-      <ul class="ticks">
-        <li>Multi-cursor, find and replace, folding, every shortcut you already know</li>
-        <li>Tabs that remember cursor and scroll position between launches</li>
-        <li>Files stay plain Markdown on your own disk</li>
-        <li>Edits protected files such as <code>hosts</code>: Notiq asks for administrator access, then remembers it for that file until you quit</li>
-        <li><kbd>Ctrl</kbd>+<kbd>K</kbd> finds notes, vault entries, servers and commands; under each note, Linked from lists the notes that link to it</li>
-      </ul>
-      <p class="try">Try it: edit the note, then switch views.</p>
-    </div>
+<section class="divider d-vault" id="vault" aria-labelledby="vault-title">
+  <p class="tab" aria-hidden="true">Passwords</p>
+  <div class="container spread">
     <div>
-      <div class="win" id="editorDemo">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-title">ideas.md</span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body col">
-          <div class="toolbar">
-            <span class="tb-file"><svg class="i"><use href="#i-note"/></svg>ideas.md</span>
-            <div class="seg" role="group" aria-label="Editor view">
-              <button type="button" data-view="source" aria-pressed="false">Source</button>
-              <button type="button" data-view="split" aria-pressed="true">Split</button>
-              <button type="button" data-view="preview" aria-pressed="false">Preview</button>
-            </div>
-          </div>
-          <div class="ed" data-view="split" id="edPanes">
-            <div class="ed-src">
-              <div class="gutter" aria-hidden="true" id="edGutter"></div>
-              <div class="ed-code">
-                <pre class="ed-hl" aria-hidden="true" id="edHl"></pre>
-                <label class="sr-only" for="edInput">Markdown source (editable)</label>
-                <textarea id="edInput" spellcheck="false" autocomplete="off" autocapitalize="off"># Weekend project
-
-Build a **reading tracker** that works offline.
-
-- [x] Sketch the data model
-- [ ] Wire up the `import` command
-- [ ] Link it to [[Reading list]]
-
-> Ship small, ship often.</textarea>
-              </div>
-            </div>
-            <div class="ed-prev md" id="edPrev" aria-label="Rendered preview" role="region" tabindex="0"></div>
-          </div>
-          <div class="statusbar"><span>Markdown</span><span id="edWords">0 words</span><span class="sb-right" id="edLines">Ln 1</span></div>
-        </div>
-      </div>
+      <h2 id="vault-title">A password manager that stays on your disk</h2>
+      <p class="lede">An offline, encrypted vault for passwords and SSH keys, behind a master password only you know.</p>
+      <dl class="facts"><div><dt>One encrypted file</dt><dd>Logins, SSH keys, cards, notes, folder names and attachments all sit inside <code>vault.nqdb</code>. Argon2id and XChaCha20-Poly1305.</dd></div><div><dt>Forms that fit</dt><dd>Logins with 2-step (TOTP) codes, servers with keys, API keys, secure notes, cards and Wi-Fi.</dd></div><div><dt>Locks itself</dt><dd>Auto-lock, a panic lock on <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd>, and a clipboard that clears after 30 seconds.</dd></div><div><dt>Share a few items</dt><dd>A separate share file with its own password, an import limit, and items that can remove themselves.</dd></div><div><dt>Bring your passwords</dt><dd>Import from Chrome, Edge, Brave, Bitwarden, KeePass or any CSV.</dd></div></dl>
     </div>
+    <figure class="sheet"><img src="shots/vault.webp" width="1600" height="1000" alt="Notiq encrypted password vault with folders and a saved login" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
-<!-- ═════════════ VAULT EXPLORER ═════════════ -->
-<section class="band band-alt" id="vault" aria-labelledby="vault-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="vault-title">Organize the vault like a file tree</h2>
-      <p>Logins, servers, API keys and secure notes live in a proper tree. Fold folders, filter by tag, star what you reach for, drag things where they belong. Deleted items wait in the Recycle Bin for 30 days.</p>
-    </div>
-
-    <div class="vault-layout">
-      <div class="win vault-win" id="vaultDemo">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-title">Secure Vault</span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body vx">
-          <div class="vx-side">
-            <div class="vx-head">
-              <svg class="i k-gold" aria-hidden="true"><use href="#i-lock-open"/></svg>
-              <span class="vx-title">Secure Vault</span>
-              <button type="button" class="vx-icon" id="vxLock" aria-label="Lock vault" data-tip="Lock now (Ctrl+Alt+L)"><svg class="i"><use href="#i-lock"/></svg></button>
-            </div>
-            <div class="vx-search">
-              <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-              <label class="sr-only" for="vxSearch">Search the vault by name or tag</label>
-              <input id="vxSearch" type="search" placeholder="Search name or tag" autocomplete="off" spellcheck="false">
-            </div>
-            <div class="vx-tags" id="vxTags" role="group" aria-label="Filter by tag"></div>
-            <div class="vx-tree" id="vxTree" aria-label="Vault items"></div>
-            <div class="vx-trash" id="vxTrash" hidden></div>
-            <button type="button" class="vx-bin" id="vxBin" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Recycle Bin</span><span class="vx-count" id="vxBinCount">1</span></button>
-          </div>
-          <div class="vx-detail" id="vxDetail" aria-live="polite"></div>
-          <div class="vx-locked" id="vxLocked" hidden>
-            <svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>
-            <p class="vx-locked-t">Vault locked</p>
-            <p class="vx-locked-s">Keys wiped from memory. Nothing readable is left on screen.</p>
-            <button type="button" class="btn btn-gold btn-sm" id="vxUnlock">Unlock</button>
-          </div>
-        </div>
-        <p class="sr-only" id="vxAnnounce" aria-live="polite"></p>
-      </div>
-
-      <ul class="notes-list" aria-label="Vault organizing features">
-        <li><b>Folders and drag-and-drop</b><span>Drag a row onto a folder to move it, or use Move to in the details pane.</span></li>
-        <li><b>Tags and tag filter</b><span>Click tags to narrow the tree. Several tags combine.</span></li>
-        <li><b>Star and rename</b><span>Starred items float to the top. Double-click a name to rename.</span></li>
-        <li><b>Recycle Bin</b><span>Restore anything, or delete it forever. Emptied automatically after 30 days.</span></li>
-        <li><b>Search</b><span>Find entries by name or tag, inside the vault only.</span></li>
-        <li><b>Read-only until you edit</b><span>A saved item opens for viewing and copying. Press Edit to change it.</span></li>
-      </ul>
-    </div>
-    <noscript><p class="noscript">The interactive vault explorer needs JavaScript. In the app: a folder tree with tags, stars, rename, drag-and-drop moves, search, and a Recycle Bin with a 30-day purge.</p></noscript>
-  </div>
-</section>
-
-<!-- ═════════════ CREDENTIALS ═════════════ -->
-<section class="band" id="credentials" aria-labelledby="cred-title">
-  <div class="container split-grid flip">
-    <div class="copy">
-      <h2 id="cred-title">Forms built for logins, servers and keys</h2>
-      <p>Each entry type has a form shaped around what you store in it, so a server keeps its host and key and a login keeps its 2-step secret.</p>
-      <dl class="kinds">
-        <div><dt><svg class="i k-login" aria-hidden="true"><use href="#i-login"/></svg>Login</dt><dd>Password generator, live 2-step (TOTP) codes, one-click copy, and the account’s recovery codes kept inside the login.</dd></div>
-        <div><dt><svg class="i k-ssh" aria-hidden="true"><use href="#i-ssh"/></svg>SSH / server</dt><dd>Checks the key, can generate a new one, and opens the server in Notiq’s own terminal or file manager.</dd></div>
-        <div><dt><svg class="i k-secret" aria-hidden="true"><use href="#i-secret"/></svg>API key / secret</dt><dd>Tokens and keys, hidden until you ask.</dd></div>
-        <div><dt><svg class="i k-note" aria-hidden="true"><use href="#i-note"/></svg>Secure note</dt><dd>Full Markdown, sealed like everything else.</dd></div>
-        <div><dt><svg class="i k-id" aria-hidden="true"><use href="#i-idcard"/></svg>Identity, card, Wi-Fi, recovery codes</dt><dd>Name and address for checkout forms, cards, network passwords, and a list for one-time codes that don’t belong to a login.</dd></div>
-      </dl>
-      <p>Every copy button confirms with a check, then clears the clipboard after 30 seconds. You can pick 15 s, 1 min, 2 min or Never instead.</p>
-      <p>Cards, licenses and certificates that have expired, or expire within 30 days, are pointed out once a day.</p>
-      <p class="try">Try it: copy a field, generate a password, paste a sample key.</p>
-    </div>
-
+<section class="divider d-notes" id="features" aria-labelledby="features-title">
+  <p class="tab" aria-hidden="true">Notes</p>
+  <div class="container spread">
     <div>
-      <div class="win cred-win" id="credDemo">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-title">Secure Vault</span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body col">
-          <div class="cred-tabs" role="tablist" aria-label="Entry type">
-            <button type="button" role="tab" id="ct-login" aria-controls="cp-login" aria-selected="true"><svg class="i k-login" aria-hidden="true"><use href="#i-login"/></svg>Login</button>
-            <button type="button" role="tab" id="ct-ssh" aria-controls="cp-ssh" aria-selected="false" tabindex="-1"><svg class="i k-ssh" aria-hidden="true"><use href="#i-ssh"/></svg>SSH / server</button>
-            <button type="button" role="tab" id="ct-api" aria-controls="cp-api" aria-selected="false" tabindex="-1"><svg class="i k-secret" aria-hidden="true"><use href="#i-secret"/></svg>API key</button>
-          </div>
-
-          <!-- Login -->
-          <div class="cred-panel" role="tabpanel" id="cp-login" aria-labelledby="ct-login">
-            <div class="f">
-              <label for="lgName">Name</label>
-              <div class="f-row"><input id="lgName" value="GitHub" autocomplete="off"></div>
-            </div>
-            <div class="f">
-              <label for="lgUser">Username or email</label>
-              <div class="f-row"><input id="lgUser" value="octo-dev@example.com" autocomplete="off" spellcheck="false"><button type="button" class="cp" data-copy="#lgUser" data-label="username"></button></div>
-            </div>
-            <div class="f">
-              <label for="lgPass">Password</label>
-              <div class="f-row pw-row">
-                <input id="lgPass" class="mono" type="password" value="Vt7#qe-Lm2!pXr9w" autocomplete="off" spellcheck="false">
-                <button type="button" class="sbtn" id="lgEye" aria-label="Show password" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button>
-                <span class="gen-wrap">
-                  <button type="button" class="sbtn sbtn-text" id="lgGen" aria-haspopup="dialog" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-dices"/></svg>Generate</button>
-                  <button type="button" class="sbtn" id="lgGenOpts" aria-label="Password generator options" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="i"><use href="#i-sliders"/></svg></button>
-                  <div class="pw-pop" id="pwPop" role="dialog" aria-label="Generate a password" hidden>
-                    <div class="pw-preview"><output class="mono" id="pwOut" aria-live="polite"></output><button type="button" class="sbtn" id="pwAgain" aria-label="New password"><svg class="i"><use href="#i-refresh"/></svg></button></div>
-                    <div class="pw-meter"><span class="pw-bar"><i id="pwBar"></i></span><span id="pwBits">0 bits</span></div>
-                    <label class="pw-len"><span>Length</span><input type="range" id="pwLen" min="8" max="64" value="20" aria-label="Password length"><output id="pwLenOut">20</output></label>
-                    <div class="pw-grid" role="group" aria-label="Characters to include">
-                      <label><input type="checkbox" data-cls="lower" checked><span>Lowercase</span><code>abc</code></label>
-                      <label><input type="checkbox" data-cls="upper" checked><span>Uppercase</span><code>ABC</code></label>
-                      <label><input type="checkbox" data-cls="digits" checked><span>Numbers</span><code>123</code></label>
-                      <label><input type="checkbox" data-cls="symbols" checked><span>Symbols</span><code>!@#</code></label>
-                    </div>
-                    <label class="pw-one"><input type="checkbox" id="pwAmb"><span>Avoid look-alike characters</span><code>l I O 0 1</code></label>
-                    <div class="pw-foot">
-                      <label class="pw-one"><input type="checkbox" id="pwRemember"><span>Remember my choice</span></label>
-                      <button type="button" class="btn btn-gold btn-sm" id="pwUse">Use password</button>
-                    </div>
-                  </div>
-                </span>
-                <button type="button" class="cp" data-copy="#lgPass" data-label="password"></button>
-              </div>
-            </div>
-            <div class="f">
-              <span class="lbl" id="lgTotpL">2-step code</span>
-              <div class="f-row totp" aria-labelledby="lgTotpL">
-                <span class="totp-code mono" id="totpCode">482 913</span>
-                <svg class="totp-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" id="totpArc" pathLength="100"/></svg>
-                <span class="totp-left" id="totpLeft">30s</span>
-                <button type="button" class="cp" data-copy="#totpCode" data-label="2-step code"></button>
-              </div>
-            </div>
-            <p class="cred-foot" id="clipNote" aria-live="polite">Copied values are cleared from the clipboard after 30 seconds.</p>
-          </div>
-
-          <!-- SSH -->
-          <div class="cred-panel" role="tabpanel" id="cp-ssh" aria-labelledby="ct-ssh" hidden>
-            <div class="f-pair">
-              <div class="f grow">
-                <label for="shHost">Host or IP</label>
-                <div class="f-row"><input id="shHost" value="prod-1.example.com" autocomplete="off" spellcheck="false"><button type="button" class="cp" data-copy="#shHost" data-label="host"></button></div>
-              </div>
-              <div class="f port">
-                <label for="shPort">Port</label>
-                <div class="f-row"><input id="shPort" value="22" inputmode="numeric" autocomplete="off" aria-describedby="shPortErr"></div>
-              </div>
-            </div>
-            <p class="f-err" id="shPortErr" hidden></p>
-            <div class="f">
-              <label for="shUser">Username</label>
-              <div class="f-row"><input id="shUser" value="deploy" autocomplete="off" spellcheck="false"><button type="button" class="cp" data-copy="#shUser" data-label="username"></button></div>
-            </div>
-            <div class="cmd"><code id="shCmd">ssh deploy@prod-1.example.com</code><button type="button" class="cp" data-copy="#shCmd" data-label="ssh command"></button></div>
-            <div class="f">
-              <label for="shKey">Private key</label>
-              <textarea id="shKey" class="mono" rows="4" spellcheck="false" placeholder="Paste a private key, or pick a sample below" aria-describedby="shKeyState"></textarea>
-              <div class="key-state" id="shKeyState" data-state="empty"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>Paste a key and Notiq checks it before saving</span></div>
-              <div class="samples" role="group" aria-label="Sample keys">
-                <button type="button" class="chip" data-sample="ok">OpenSSH, no passphrase</button>
-                <button type="button" class="chip" data-sample="enc">With passphrase</button>
-                <button type="button" class="chip" data-sample="pub">Public key</button>
-                <button type="button" class="chip" data-sample="cut">Cut-off key</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- API key -->
-          <div class="cred-panel" role="tabpanel" id="cp-api" aria-labelledby="ct-api" hidden>
-            <div class="f">
-              <label for="apName">Name</label>
-              <div class="f-row"><input id="apName" value="OpenRouter" autocomplete="off"></div>
-            </div>
-            <div class="f">
-              <label for="apKey">Key</label>
-              <div class="f-row"><input id="apKey" class="mono" type="password" value="sk-demo-4f1c9a7e2b8d0e6f3a5c" autocomplete="off" spellcheck="false"><button type="button" class="sbtn" id="apEye" aria-label="Show key" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button><button type="button" class="cp" data-copy="#apKey" data-label="key"></button></div>
-            </div>
-            <div class="f">
-              <label for="apNotes">Notes</label>
-              <textarea id="apNotes" rows="3">Used by the build server. Rotate every 90 days.</textarea>
-            </div>
-            <p class="cred-foot">Vault entries are never sent to the AI assistant, even when it is switched on.</p>
-          </div>
-        </div>
-      </div>
+      <h2 id="features-title">Markdown notes, next to the server they describe</h2>
+      <p class="lede">Write runbooks and open a server from an <code>ssh://Name</code> link inside the note.</p>
+      <dl class="facts"><div><dt>Monaco underneath</dt><dd>The editor engine from VS Code: multi-cursor, folding, find and replace.</dd></div><div><dt>Plain files</dt><dd>Notes stay <code>.md</code> files on your disk, with Source, Split and Preview.</dd></div><div><dt>Rich Markdown</dt><dd>Tables, task lists, Mermaid diagrams, LaTeX and [[wiki links]].</dd></div><div><dt>Beside the note</dt><dd>An Excalidraw whiteboard, a built-in terminal, sticky notes and 18 themes.</dd></div><div><dt>AI, off by default</dt><dd>Ollama on your PC, or your own provider key. Vault content is never sent.</dd></div></dl>
     </div>
+    <figure class="sheet"><img src="shots/editor.webp" width="1600" height="1000" alt="Notiq Markdown editor in split view with source and preview" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
-<!-- ═════════════ SHARE ITEMS ═════════════ -->
-<section class="band band-alt" id="share" aria-labelledby="share-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="share-title">Share a few vault items, not your whole vault</h2>
-      <p>Pick the notes or folders someone needs. Notiq makes a separate share file with its own password, and the receiver imports it into their own Notiq vault.</p>
-    </div>
-    <ul class="spec spec-2">
-      <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><h3>Its own password</h3><p>Not your master password. Send it separately from the file; Notiq doesn’t keep it.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><div><h3>Only what you pick</h3><p>History, the Recycle Bin, tags and stars stay behind. Attachments go only if you ask.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><div><h3>Your limits</h3><p>Set how many times it can be imported and how long it works. The file can be deleted after its last import.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><div><h3>Items that remove themselves</h3><p>Imported items can be removed after a set time or on a date. Notiq applies this rule; it can’t take back what the receiver already copied.</p></div></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ═════════════ PHONE SHARE ═════════════ -->
-<section class="band" id="webdav" aria-labelledby="webdav-title">
-  <div class="container split-grid">
-    <div class="copy">
-      <h2 id="webdav-title">Open a folder of your computer on your phone</h2>
-      <p>WebDAV sharing puts one folder on your Wi-Fi. Scan a QR code and browse it in your phone’s browser, or add it to any WebDAV app. Nothing goes through the internet, and nothing stays on after you close Notiq.</p>
-      <ul class="ticks">
-        <li>A file manager in the browser: search, sort, list or grid, and a viewer for pictures, video, audio, PDF and text; it follows your phone’s light or dark theme</li>
-        <li>Upload photos and files from the phone (new files only, nothing is replaced), or turn that off</li>
-        <li>Optionally rename, move, copy and delete from the phone; it is off until you turn it on</li>
-        <li>Your own user name and password, or a random one; the password is never saved to disk</li>
-        <li>Optional HTTPS with a certificate Notiq makes for you: the connection is encrypted, and the sharing panel shows the fingerprint to check on the phone</li>
-        <li>One click from the status bar, the tray menu or the command palette</li>
-      </ul>
-      <p>Without HTTPS the connection is plain HTTP on your local network, so use it on a network you trust.</p>
-    </div>
+<section class="band" id="sync" aria-labelledby="sync-title">
+  <div class="container spread">
     <div>
-      <figure class="win" aria-label="The WebDAV panel showing the address and sign-in of the shared folder">
-        <div class="win-bar" aria-hidden="true">
-          <span class="win-brand"><img src="logo.png" alt="" width="14" height="14">Notiq</span>
-          <span class="win-title">WebDAV</span>
-          <span class="win-ctl"><svg class="i"><use href="#i-minus"/></svg><svg class="i"><use href="#i-square"/></svg><svg class="i"><use href="#i-x"/></svg></span>
-        </div>
-        <div class="win-body col fm" aria-hidden="true">
-          <div class="fm-head"><span>Sharing</span><span></span><span>On</span></div>
-          <div class="fm-row"><span><svg class="i k-folder" aria-hidden="true"><use href="#i-folder"/></svg>Shared</span><span></span><span>Read + upload</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>Address</span><span></span><span>192.168.1.15:8765</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-login"/></svg>User name</span><span></span><span>notiq</span></div>
-          <div class="fm-row"><span><svg class="i" aria-hidden="true"><use href="#i-lock-open"/></svg>Password</span><span></span><span>••••••••••••</span></div>
-        </div>
-        <div class="statusbar" aria-hidden="true"><span>Scan the QR code with your phone</span><span class="sb-right">Sharing</span></div>
-      </figure>
+      <h2 id="sync-title">Also in the binder</h2>
+      <dl class="facts"><div><dt>Sync between PCs</dt><dd>Optional, through your own Google Drive, encrypted on your PC before upload. Off until you turn it on.</dd></div><div><dt>Android app</dt><dd>Open your synced vault, copy logins and 2-step codes, and fill logins with Android autofill. Editing on the phone is not there yet.</dd></div><div><dt><span id="autofill">Browser autofill</span></dt><dd>An extension for Chrome, Edge, Brave and Firefox that fills and saves logins, each one approved in Notiq. Passkeys are experimental.</dd></div><div><dt>Folder on your phone</dt><dd>Share one folder over your Wi-Fi with WebDAV and scan a QR code. Use HTTPS or a network you trust.</dd></div></dl>
     </div>
+    <figure class="sheet"><img src="shots/sync.webp" width="1600" height="900" alt="Diagram of Notiq vault sync: encrypted on your PC before it reaches your Google Drive" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
-<!-- ═════════════ ONE FILE ═════════════ -->
-<section class="band sealed-field band-file" id="one-file" aria-labelledby="file-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="file-title">Everything private goes into one encrypted file</h2>
-      <p>Every locked note, login, server and key goes into <code>vault.nqdb</code>. So do their names, folders, tags and attachments. Look on your disk and you will find one file and nothing readable in it.</p>
-    </div>
-    <div class="flow" id="flowDemo" role="img" aria-label="Diagram: notes, logins, SSH entries, API keys, folder names and tags all flow into one encrypted file, vault.nqdb, sealed with Argon2id and XChaCha20-Poly1305.">
-      <ul class="flow-in" aria-hidden="true">
-        <li><svg class="i k-note"><use href="#i-note"/></svg>Recovery codes</li>
-        <li><svg class="i k-login"><use href="#i-login"/></svg>GitHub</li>
-        <li><svg class="i k-ssh"><use href="#i-ssh"/></svg>Production VPS</li>
-        <li><svg class="i k-secret"><use href="#i-secret"/></svg>OpenRouter key</li>
-        <li><svg class="i k-folder"><use href="#i-folder"/></svg>Folder names</li>
-        <li><svg class="i k-tag"><use href="#i-hash"/></svg>Tags</li>
-      </ul>
-      <svg class="flow-lines" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
-        <g class="fl-base">
-          <path d="M0 10 C 55 10, 45 60, 100 60"/><path d="M0 30 C 55 30, 45 60, 100 60"/><path d="M0 50 C 55 50, 45 60, 100 60"/>
-          <path d="M0 70 C 55 70, 45 60, 100 60"/><path d="M0 90 C 55 90, 45 60, 100 60"/><path d="M0 110 C 55 110, 45 60, 100 60"/>
-        </g>
-        <g class="fl-pulse">
-          <path pathLength="100" d="M0 10 C 55 10, 45 60, 100 60"/><path pathLength="100" d="M0 30 C 55 30, 45 60, 100 60"/><path pathLength="100" d="M0 50 C 55 50, 45 60, 100 60"/>
-          <path pathLength="100" d="M0 70 C 55 70, 45 60, 100 60"/><path pathLength="100" d="M0 90 C 55 90, 45 60, 100 60"/><path pathLength="100" d="M0 110 C 55 110, 45 60, 100 60"/>
-        </g>
-      </svg>
-      <div class="vaultfile" aria-hidden="true">
-        <div class="vf-top"><svg class="i"><use href="#i-lock"/></svg><span class="vf-name">vault.nqdb</span><span class="vf-size">1 file</span></div>
-        <pre class="vf-hex" id="flowHex">4e 51 44 42 01 00 a3 9f 7c 21 e4 0b 58 d6 3a 91
-f2 6e 0d 84 b7 19 c5 2a 70 eb 4f 13 9a d8 66 05
-1c a7 e9 32 5b f0 8d 47 26 bc 91 0e 7d 53 c8 af
-6a 04 d3 98 e1 2f 75 b6 0c 4a 83 ff 19 5e a2 37</pre>
-        <ol class="vf-steps" id="flowSteps">
-          <li><b>Master password</b></li>
-          <li><b>Argon2id</b><span>slow, memory-hard key derivation</span></li>
-          <li><b>XChaCha20-Poly1305</b><span>encrypts and authenticates every byte</span></li>
-        </ol>
-      </div>
-    </div>
+<section class="band band-alt" id="security" aria-labelledby="sec-title">
+  <div class="container narrow">
+    <h2 id="sec-title">What is protected, and what is not</h2>
+    <p class="lede">Notiq runs no server of its own. Your vault leaves this PC only if you turn on sync, and then only encrypted.</p>
+    <dl class="facts"><div><dt>Recovery key, shown once</dt><dd>There is no one who can reset your master password. Keep the recovery key offline.</dd></div><div><dt>A weak password stays weak</dt><dd>Someone with a copy of <code>vault.nqdb</code> can guess offline. Use a long, unique passphrase.</dd></div><div><dt>No independent audit yet</dt><dd>The source is public under the MIT license. Read it, and report what you find.</dd></div><div><dt>Unsigned Windows installers</dt><dd>Windows SmartScreen may warn you when you run one.</dd></div><div><dt>Extension not in a store</dt><dd>You load it from the folder that ships with Notiq.</dd></div></dl>
   </div>
 </section>
 
-<!-- ═════════════ SYNC ═════════════ -->
-<section class="band sealed-field band-sync" id="sync" aria-labelledby="sync-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="sync-title">Use one vault on all your PCs, sealed before it leaves</h2>
-      <p>Vault Sync keeps your vault in step through your own Google Drive. It is off until you turn it on, it syncs the vault only (never your plain notes), and everything is encrypted on your PC before upload.</p>
-    </div>
-
-    <div class="sync-map" role="img" aria-label="Diagram: this PC and your other PC each upload an encrypted copy of the vault to Notiq's own app folder in your Google Drive. The folder holds vault metadata, one encrypted snapshot per device and encrypted attachments. Notiq cannot see the other files in your Drive.">
-      <div class="sm-pc" aria-hidden="true">
-        <svg class="i"><use href="#i-monitor"/></svg>
-        <b>This PC</b>
-        <span><svg class="i"><use href="#i-lock"/></svg>sealed with your vault key</span>
-      </div>
-      <div class="sm-link" aria-hidden="true"><i></i></div>
-      <div class="sm-drive" aria-hidden="true">
-        <div class="sm-drive-h"><svg class="i"><use href="#i-cloud"/></svg><b>Your Google Drive</b></div>
-        <div class="sm-folder">
-          <p class="sm-folder-h">Notiq app folder <code>drive.appdata</code></p>
-          <ul>
-            <li><svg class="i"><use href="#i-lock"/></svg>Vault metadata (wrapped keys)</li>
-            <li><svg class="i"><use href="#i-lock"/></svg>Encrypted snapshot · this PC</li>
-            <li><svg class="i"><use href="#i-lock"/></svg>Encrypted snapshot · other PC</li>
-            <li><svg class="i"><use href="#i-lock"/></svg>Encrypted attachments</li>
-          </ul>
-        </div>
-        <p class="sm-other"><svg class="i"><use href="#i-eye-off"/></svg>Your other Drive files: not visible to Notiq</p>
-      </div>
-      <div class="sm-link sm-link-r" aria-hidden="true"><i></i></div>
-      <div class="sm-pc" aria-hidden="true">
-        <svg class="i"><use href="#i-monitor"/></svg>
-        <b>Your other PC</b>
-        <span><svg class="i"><use href="#i-lock"/></svg>same master password</span>
-      </div>
-    </div>
-
-    <ul class="spec spec-2">
-      <li><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg><div><h3>Off until you turn it on</h3><p>Click the cloud button in the title bar, or choose <b>Use my vault from Google Drive</b> on the vault setup screen. If you never connect, Notiq sends nothing to Google.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><h3>Encrypted on your PC first</h3><p>Google and the Notiq developer cannot read item names, contents or attachments. Only object sizes and timestamps are visible.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><div><h3>No lost edits</h3><p>If the same item changed on two PCs, the newer version is kept and the other is saved in its history. One notification tells you which items and devices.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><div><h3>Pause and resume</h3><p><b>Pause</b> stops syncing on this PC; <b>Resume sync</b> starts again. A new master password works on every PC.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><h3>Your vault on an Android phone</h3><p>The Notiq phone app signs in to the same Drive folder, opens the vault with your master password, and lets you view and copy logins and 2-step codes. <a href="https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk">Download the APK</a> (64-bit Android). View and copy only for now.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-paperclip"/></svg><div><h3>Attachments sync too</h3><p>Up to 5 MB per file, 25 MB per vault and 20 files per item.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><div><h3>Disconnect any time</h3><p>Your encrypted data stays in your Drive until you delete it (Google Drive → Settings → Manage apps). Details in the <a href="privacy.html#google-user-data">privacy policy</a>.</p></div></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ═════════════ AUTOFILL ═════════════ -->
-<section class="band" id="autofill" aria-labelledby="af-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="af-title">Fill logins in your browser, approved in Notiq</h2>
-      <p>Notiq Autofill 0.13.0 for Chrome, Edge, Brave and Firefox works with your vault through a local bridge on your computer. Passwords never leave it: the vault must be unlocked, and every fill and every save is approved in Notiq.</p>
-    </div>
-
-    <div class="af-layout">
-      <div class="af" id="afDemo">
-        <div class="seg af-tabs" role="group" aria-label="Show an autofill example">
-          <button type="button" data-scene="approve" aria-pressed="true">Fill with approval</button>
-          <button type="button" data-scene="menu" aria-pressed="false">Right-click menu</button>
-          <button type="button" data-scene="popup" aria-pressed="false">Toolbar popup</button>
-        </div>
-        <div class="win browser" data-scene="approve" id="afWin">
-          <div class="br-bar" aria-hidden="true">
-            <span class="br-dots"><i></i><i></i><i></i></span>
-            <span class="br-url"><svg class="i"><use href="#i-lock"/></svg>mail.example.com/login</span>
-            <span class="br-ext" id="afExt"><img src="logo.png" alt="" width="16" height="16"></span>
-          </div>
-          <div class="br-page">
-            <form class="br-form" aria-label="Example sign-in form" onsubmit="return false">
-              <p class="br-title">Sign in to Example Mail</p>
-              <label for="afUser">Username or email address</label>
-              <div class="br-field"><input id="afUser" autocomplete="off" spellcheck="false" tabindex="-1" readonly><span class="br-key" aria-hidden="true"><img src="logo.png" alt="" width="14" height="14"></span></div>
-              <label for="afPass">Password</label>
-              <div class="br-field"><input id="afPass" type="password" autocomplete="off" tabindex="-1" readonly><span class="br-key" aria-hidden="true"><img src="logo.png" alt="" width="14" height="14"></span></div>
-              <span class="br-submit" aria-hidden="true">Sign in</span>
-            </form>
-
-            <!-- approval window -->
-            <div class="af-ask" aria-hidden="true">
-              <div class="af-ask-bar"><img src="logo.png" alt="" width="12" height="12">Notiq</div>
-              <div class="af-ask-body">
-                <p class="af-ask-t">Fill a login on <b>mail.example.com</b>?</p>
-                <div class="af-acct is-on"><svg class="i k-login"><use href="#i-login"/></svg><span><b>Example Mail</b>ana@example.com</span></div>
-                <div class="af-acct"><svg class="i k-login"><use href="#i-login"/></svg><span><b>Example Mail (work)</b>ana@work.example</span></div>
-                <span class="af-check"><i></i>Allow this site for 5 minutes</span>
-                <div class="af-ask-btns"><span class="af-btn">Deny</span><span class="af-btn af-btn-gold" id="afAllow">Allow</span></div>
-              </div>
-            </div>
-
-            <!-- right-click menu -->
-            <div class="af-menu" aria-hidden="true">
-              <span class="af-mi is-dim">Cut</span><span class="af-mi is-dim">Copy</span><span class="af-mi is-dim">Paste</span>
-              <span class="af-sep"></span>
-              <span class="af-mi is-on"><img src="logo.png" alt="" width="12" height="12">Notiq<svg class="i af-chev"><use href="#i-chevron"/></svg></span>
-              <div class="af-sub">
-                <span class="af-mi">Fill login</span>
-                <span class="af-mi">Fill 2FA code</span>
-                <span class="af-mi">Fill identity<svg class="i af-chev"><use href="#i-chevron"/></svg></span>
-                <span class="af-mi">Generate password</span>
-              </div>
-            </div>
-
-            <!-- toolbar popup -->
-            <div class="af-pop" aria-hidden="true">
-              <p class="af-pop-h"><img src="logo.png" alt="" width="14" height="14">Logins for mail.example.com</p>
-              <div class="af-row"><svg class="i k-login"><use href="#i-login"/></svg><span><b>Example Mail</b>ana@example.com</span><span class="af-cps"><span title="Copy username"><svg class="i"><use href="#i-copy"/></svg></span><span title="Copy password"><svg class="i"><use href="#i-secret"/></svg></span><span title="Copy 2FA code"><svg class="i"><use href="#i-timer"/></svg></span></span></div>
-              <div class="af-row"><svg class="i k-login"><use href="#i-login"/></svg><span><b>Example Mail (work)</b>ana@work.example</span><span class="af-cps"><span><svg class="i"><use href="#i-copy"/></svg></span><span><svg class="i"><use href="#i-secret"/></svg></span><span><svg class="i"><use href="#i-timer"/></svg></span></span></div>
-              <p class="af-pop-f">Open in Notiq</p>
-            </div>
-          </div>
-        </div>
-        <p class="af-cap" id="afCap" aria-live="polite">Click the Notiq key in a field, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> or use the toolbar button, then allow it in Notiq.</p>
-      </div>
-
-      <ul class="spec">
-        <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><div><h3>Fill with approval</h3><p>A small Notiq window shows the site that asks. Pick the account and allow it; the current 2-step code is filled too.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><div><h3>Save and update logins</h3><p>After you sign in, Notiq offers to save the login. If several logins share a username, you choose which one to update, or save a new one.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg><div><h3>Toolbar popup</h3><p>This site’s logins, one click to fill. Copy a username, password or 2FA code: the app copies it and clears the clipboard after your setting.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-pointer"/></svg><div><h3>Right-click menu</h3><p>Fill login · Fill 2FA code · Fill identity · Generate password.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><div><h3>2-step codes in the browser</h3><p>A Codes tab shows your current codes, and Scan QR reads a site’s setup code. Codes you keep in the extension are sealed there, apart from your vault, and show only while the vault is unlocked.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-idcard"/></svg><div><h3>Identities and custom fields</h3><p>Name, email, phone and address go into address and checkout forms. A login’s custom fields, like a bank’s Customer ID, fill fields with the same name.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-ban"/></svg><div><h3>Look-alike sites refused</h3><p>A request from an address like <code>paypa1.com</code> is refused and reported inside Notiq.</p></div></li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-secret"/></svg><div><h3>Passkeys (experimental)</h3><p>Save and use passkeys with your vault. It is on by default, Notiq asks every time, and the private key stays in your vault. You can turn it off in the extension.</p></div></li>
-      </ul>
-    </div>
-    <p class="af-more">The extension is not in a browser store yet. It ships inside Notiq: open <b>Settings → Vault → Browser autofill</b> and follow the steps (Chrome, Edge and Brave: <b>Developer mode → Load unpacked</b>; Firefox: a temporary add-on from the release package). Read the <a href="extension-privacy.html">extension privacy policy</a>.</p>
-  </div>
-</section>
-
-<!-- ═════════════ SECURITY ═════════════ -->
-<section class="band sealed-field band-sec" id="security" aria-labelledby="sec-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="sec-title">What the vault guarantees</h2>
-      <p>Notiq runs no server of its own, so every protection lives on your machine. This is exactly what it does to keep a locked vault locked.</p>
-    </div>
-    <ul class="spec spec-2 guarantees">
-      <li><svg class="i" aria-hidden="true"><use href="#i-database"/></svg><div><h3>One encrypted file</h3><p>Names, folders, tags and contents all sit inside <code>vault.nqdb</code>. The key comes from your master password through Argon2id; data is sealed with XChaCha20-Poly1305.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-login"/></svg><div><h3>Recovery key, shown once</h3><p>At setup you get a recovery key. Keep it offline. There is no server and no one who can reset your password for you.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><div><h3>Locks itself</h3><p>Auto-lock after inactivity, lock when the window closes, and a panic lock on <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><div><h3>Clipboard cleared</h3><p>Anything you copy from the vault is wiped from the clipboard after the time you choose: 15 s, 30 s (default), 1 min, 2 min or Never.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><div><h3>Keys wiped from memory</h3><p>When the vault locks, the decrypted key material is zeroized rather than left for the garbage collector.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg><div><h3>Kept apart from everything else</h3><p>Vault items never appear in search or the AI assistant. AI is never given vault content.</p></div></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-cloud-off"/></svg><div><h3>Nothing leaves unencrypted</h3><p>No account system and no telemetry. Your vault leaves this PC only if you turn on Vault Sync, and then only encrypted, to your own Google Drive.</p></div></li>
-    </ul>
-    <div class="honest">
-      <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
-      <p><b>The honest limit.</b> Anyone who gets a copy of <code>vault.nqdb</code> can try to guess your master password offline. Argon2id makes every guess slow and expensive, but it cannot save a short or reused password. Use a long, unique passphrase.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ═════════════ MORE FEATURES ═════════════ -->
-<section class="band band-alt" id="more" aria-labelledby="more-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="more-title">Whiteboard, terminal and AI in the same window</h2>
-      <p>Sketch beside a note, run a command under it or ask the assistant about it, without leaving the app or your disk.</p>
-    </div>
-    <div class="bento">
-      <article class="tile t-board">
-        <div class="tile-copy"><h3><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>Whiteboard</h3><p>An Excalidraw canvas beside your notes, saved with the tab.</p></div>
-        <div class="board" id="boardDemo" aria-hidden="true">
-          <svg viewBox="0 0 320 180">
-            <path class="stroke s1" pathLength="1" d="M28 40 Q 30 36 96 38 Q 104 39 102 46 L 101 84 Q 100 90 92 90 L 34 89 Q 27 88 28 80 Z"/>
-            <path class="stroke s2" pathLength="1" d="M108 64 C 140 60, 160 62, 196 66"/>
-            <path class="stroke s3" pathLength="1" d="M186 58 L 197 66 L 185 74"/>
-            <path class="stroke s4 accent" pathLength="1" d="M250 64 m -44 0 a 44 30 0 1 0 88 0 a 44 30 0 1 0 -88 0"/>
-            <path class="stroke s5" pathLength="1" d="M60 118 C 70 150, 110 152, 140 132 S 196 116, 214 140"/>
-            <path class="stroke s6 gold" pathLength="1" d="M228 128 l 8 18 l 8 -18 l 8 18 l 8 -18"/>
-            <text x="44" y="68" class="b-text t1">Idea</text>
-            <text x="226" y="69" class="b-text t2">Ship</text>
-          </svg>
-        </div>
-      </article>
-      <article class="tile t-ai">
-        <div class="tile-copy"><h3><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg>AI that stays home</h3><p>AI stays off until you switch it on. Run it locally with Ollama, or use Ollama Cloud, OpenRouter, NVIDIA NIM or any OpenAI-compatible service with your own key. Vault content is never sent.</p></div>
-        <div class="chat" id="chatDemo" aria-hidden="true">
-          <div class="chat-head"><span class="dot-ok"></span>Ollama · llama3.2 · local</div>
-          <div class="msg me">Summarize this week's meeting notes</div>
-          <div class="msg ai"><span id="chatAi">Three decisions: ship the importer Friday, move standup to 10:00, and retire the old export script.</span><i class="caret"></i></div>
-        </div>
-      </article>
-      <article class="tile t-term">
-        <div class="tile-copy"><h3><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg>Terminal built in</h3><p>A real shell runs under your notes; press <kbd>Ctrl</kbd>+<kbd>`</kbd> to toggle it.</p></div>
-        <pre class="term" id="termDemo" aria-hidden="true"><span class="t-p">~/notes $</span> git status
-On branch main
-nothing to commit, working tree clean
-<span class="t-p">~/notes $</span> <i class="caret"></i></pre>
-      </article>
-    </div>
-    <ul class="extras" aria-label="Also included">
-      <li><svg class="i" aria-hidden="true"><use href="#i-cmd"/></svg><span><b>Command palette</b> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></span></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-sticky"/></svg><span><b>Sticky notes</b> that float above other windows</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg><span><b>18 themes</b>, light and dark, including GitHub Light, Paper and Graphite</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-command"/></svg><span><b>Windows, Linux and macOS</b> from one codebase (macOS builds from source)</span></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ═════════════ FAQ ═════════════ -->
 <section class="band" id="faq" aria-labelledby="faq-title">
-  <div class="container faq">
+  <div class="container narrow">
     <h2 id="faq-title">Questions people ask</h2>
-    <details class="faq-item"><summary>Is Notiq free and open source?</summary><p>Yes. Notiq is free and open source under the MIT license. There is no account to create and no telemetry. The source code is on GitHub.</p></details>
-    <details class="faq-item"><summary>Where is my vault stored?</summary><p>In one encrypted file, vault.nqdb, on your own computer. Nothing leaves your machine unless you turn on the optional Vault Sync with your own Google Drive, and then only the encrypted file is uploaded.</p></details>
-    <details class="faq-item"><summary>How is the vault encrypted?</summary><p>Your master password is stretched with Argon2id (64 MiB, 3 passes) into a key that wraps a random 256-bit vault key. The database is sealed with XChaCha20-Poly1305 using a fresh random nonce on every save.</p></details>
-    <details class="faq-item"><summary>Does Notiq work offline?</summary><p>Yes. Notiq is local-first: the editor, whiteboard and vault all work without an internet connection. Network access is only used for the features you turn on, such as vault sync, update checks or AI.</p></details>
-    <details class="faq-item"><summary>Which systems does Notiq run on?</summary><p>Windows (.exe and .msi installers) and Linux (AppImage, .deb and .rpm). There is no macOS installer yet; macOS can be built from source.</p></details>
-    <details class="faq-item"><summary>Can Notiq fill my passwords in the browser?</summary><p>Yes. The Notiq Autofill extension for Chrome, Edge, Brave and Firefox fills and saves logins with your vault. Every fill and every save is approved inside Notiq, and passwords never leave your computer. It can also save and use passkeys (experimental). The extension is not in a browser store yet, so you load it from the folder that ships with Notiq.</p></details>
-    <details class="faq-item"><summary>Can I import passwords from another password manager?</summary><p>Yes. You can import logins from Chrome, Edge, Brave, Bitwarden or KeePass CSV files, or any CSV with a column mapping, with a preview and duplicate handling.</p></details>
-    <details class="faq-item"><summary>What if I forget my master password?</summary><p>When you create the vault you get a recovery key, shown once, that unlocks the same vault. If you lose both the master password and the recovery key, the vault cannot be recovered.</p></details>
-    <details class="faq-item"><summary>Can I use my saved SSH servers from PowerShell, Command Prompt or VS Code?</summary><p>Yes, on Windows. Turn on Use from your own terminal on an SSH entry, then run ssh with the entry's name or pick it in VS Code Remote-SSH. Notiq asks you to allow each new connection, shows which program started it, and signs in itself, so your key and password stay in the vault. Notiq has to be running.</p></details>
-    <details class="faq-item"><summary>Can an AI agent run commands as root on my server?</summary><p>Only the ones you approve. A small helper on your Linux server sends each root command to Notiq, which shows it and waits for your master password or Windows Hello. The sudo password is never given to the agent. This is experimental: try it on a test server first, and give the agent its own user without sudo.</p></details>
-    <details class="faq-item"><summary>What is the SSH tunnel?</summary><p>A tunnel opens a port on your PC that leads to a port on one of your saved servers, so a database tool or browser here can reach a service there. One server can have several tunnels (up to 32), opened together or closed one by one. Set them up from the SSH entry; they are saved for next time. By default they keep running when the vault locks, and a switch on the tunnel closes them with the lock instead. Any program or web page on your PC can use an open tunnel port, so forward only services that ask for a login.</p></details>
-    <details class="faq-item"><summary>Is there a phone app?</summary><p>Yes, an Android app (64-bit) that opens your synced vault with your master password and lets you view and copy logins and two-step codes. It needs Vault Sync, and it is view and copy only for now. <a href="https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk">Download the APK</a>, then follow the <a href="guide.html#phone">phone setup steps</a>.</p></details>
-    <details class="faq-item"><summary>Can I use Notiq as an SSH client and SFTP file manager?</summary><p>Yes. Notiq has its own SSH client, so there is nothing to install. A saved server opens in a terminal or in a file manager over SFTP, and the server dashboard shows live CPU, memory, disk and uptime for your saved Linux servers.</p></details>
-    <details class="faq-item"><summary>Is Notiq an offline password manager?</summary><p>Yes. Passwords, 2-step (TOTP) codes, SSH keys, cards and private notes are kept in one encrypted file on your computer, behind your master password. It works without an internet connection or an account.</p></details>
-    <details class="faq-item"><summary>Does Notiq work with my existing Markdown files?</summary><p>Yes. Notiq opens and saves plain .md files on your own disk, with Source, Preview and Split views, tables, task lists, Mermaid diagrams, LaTeX and [[wiki links]].</p></details>
-    <details class="faq-item"><summary>Where is the step-by-step guide?</summary><p>On the website at guide.html, and inside the app: Settings, General, Guide, or Ctrl+Shift+P and Open the Guide.</p></details>
+    <div class="faq"><details class="faq-item"><summary>Is Notiq free and open source?</summary><p>Yes. Notiq is free and open source under the MIT license. There is no account to create and no telemetry. The source code is on GitHub.</p></details><details class="faq-item"><summary>Where is my vault stored?</summary><p>In one encrypted file, vault.nqdb, on your own computer. Nothing leaves your machine unless you turn on the optional Vault Sync with your own Google Drive, and then only the encrypted file is uploaded.</p></details><details class="faq-item"><summary>How is the vault encrypted?</summary><p>Your master password is stretched with Argon2id (64 MiB, 3 passes) into a key that wraps a random 256-bit vault key. The database is sealed with XChaCha20-Poly1305 using a fresh random nonce on every save.</p></details><details class="faq-item"><summary>Does Notiq work offline?</summary><p>Yes. Notiq is local-first: the editor, whiteboard and vault all work without an internet connection. Network access is only used for the features you turn on, such as vault sync, update checks or AI.</p></details><details class="faq-item"><summary>Which systems does Notiq run on?</summary><p>Windows (.exe and .msi installers) and Linux (AppImage, .deb and .rpm). There is no macOS installer yet; macOS can be built from source.</p></details><details class="faq-item"><summary>Can Notiq fill my passwords in the browser?</summary><p>Yes. The Notiq Autofill extension for Chrome, Edge, Brave and Firefox fills and saves logins with your vault. Every fill and every save is approved inside Notiq, and passwords never leave your computer. It can also save and use passkeys (experimental). The extension is not in a browser store yet, so you load it from the folder that ships with Notiq.</p></details><details class="faq-item"><summary>Can I import passwords from another password manager?</summary><p>Yes. You can import logins from Chrome, Edge, Brave, Bitwarden or KeePass CSV files, or any CSV with a column mapping, with a preview and duplicate handling.</p></details><details class="faq-item"><summary>What if I forget my master password?</summary><p>When you create the vault you get a recovery key, shown once, that unlocks the same vault. If you lose both the master password and the recovery key, the vault cannot be recovered.</p></details><details class="faq-item"><summary>Can I use my saved SSH servers from PowerShell, Command Prompt or VS Code?</summary><p>Yes, on Windows. Turn on Use from your own terminal on an SSH entry, then run ssh with the entry&#x27;s name or pick it in VS Code Remote-SSH. Notiq asks you to allow each new connection, shows which program started it, and signs in itself, so your key and password stay in the vault. Notiq has to be running.</p></details><details class="faq-item"><summary>Can an AI agent run commands as root on my server?</summary><p>Only the ones you approve. A small helper on your Linux server sends each root command to Notiq, which shows it and waits for your master password or Windows Hello. The sudo password is never given to the agent. This is experimental: try it on a test server first, and give the agent its own user without sudo.</p></details><details class="faq-item"><summary>What is the SSH tunnel?</summary><p>A tunnel opens a port on your PC that leads to a port on one of your saved servers, so a database tool or browser here can reach a service there. One server can have several tunnels (up to 32), opened together or closed one by one. Set them up from the SSH entry; they are saved for next time. By default they keep running when the vault locks, and a switch on the tunnel closes them with the lock instead. Any program or web page on your PC can use an open tunnel port, so forward only services that ask for a login.</p></details><details class="faq-item"><summary>Is there a phone app?</summary><p>Yes, an Android app (64-bit) that opens your synced vault with your master password. You can view and copy logins and two-step codes, and fill logins with Android autofill once you turn it on. It needs Vault Sync, and you cannot edit the vault on the phone yet. Download the APK from the Download section of this site, then follow the phone chapter of the guide.</p></details><details class="faq-item"><summary>Can I use Notiq as an SSH client and SFTP file manager?</summary><p>Yes. Notiq has its own SSH client, so there is nothing to install. A saved server opens in a terminal or in a file manager over SFTP, and the server dashboard shows live CPU, memory, disk and uptime for your saved Linux servers.</p></details><details class="faq-item"><summary>Is Notiq an offline password manager?</summary><p>Yes. Passwords, 2-step (TOTP) codes, SSH keys, cards and private notes are kept in one encrypted file on your computer, behind your master password. It works without an internet connection or an account.</p></details><details class="faq-item"><summary>Does Notiq work with my existing Markdown files?</summary><p>Yes. Notiq opens and saves plain .md files on your own disk, with Source, Preview and Split views, tables, task lists, Mermaid diagrams, LaTeX and [[wiki links]].</p></details><details class="faq-item"><summary>Where is the step-by-step guide?</summary><p>On the website at <a href="guide.html">guide.html</a>, and inside the app: Settings, General, Guide, or Ctrl+Shift+P and Open the Guide.</p></details></div>
   </div>
 </section>
 
-<!-- ═════════════ DOWNLOAD ═════════════ -->
-<section class="band band-dl" id="download" aria-labelledby="dl-title">
-  <div class="container dl-grid">
-    <div class="dl-copy">
-      <h2 id="dl-title">Download Notiq</h2>
-      <p>Free and open source (MIT). No account, no telemetry.</p>
-      <p class="dl-more">All builds and release notes are on <a href="https://github.com/trexolab-solution/notiq/releases/latest">GitHub Releases</a>. Notiq checks GitHub for a new release on launch and every hour, and updates itself in-app; you can turn that off in <b>Settings → Updates</b>.</p>
-      <p class="dl-more">The Windows installers are not code-signed, so Windows SmartScreen may warn you when you run one. The browser extension is not in a browser store yet.</p>
-      <p class="dl-more"><b>On your phone:</b> download the APK, allow installs from your browser once, sign in with Google and enter your master password. It needs <a href="#sync">Vault Sync</a> on your PC. <a href="guide.html#phone">Phone setup steps and QR code</a>.</p>
-    </div>
+<section class="band sealed-field" id="download" aria-labelledby="dl-title">
+  <div class="container">
+    <h2 id="dl-title">Download Notiq</h2>
+    <p class="lede">Free and open source (MIT). It updates itself in the app, and you can turn that off.</p>
     <ul class="os-list">
-      <li><a class="os" data-os="windows" href="https://github.com/trexolab-solution/notiq/releases/latest">
-        <svg class="i os-ic" aria-hidden="true"><use href="#i-windows"/></svg>
-        <span class="os-name">Windows</span><span class="os-sub">.exe and .msi installers</span>
-        <span class="os-go"><span class="os-you">Your system</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
-      </a></li>
-      <li><a class="os" data-os="macos" href="https://github.com/trexolab-solution/notiq#build-from-source">
-        <svg class="i os-ic" aria-hidden="true"><use href="#i-command"/></svg>
-        <span class="os-name">macOS</span><span class="os-sub">No installer yet: build from source</span>
-        <span class="os-go"><span class="os-you">Your system</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
-      </a></li>
-      <li><a class="os" data-os="linux" href="https://github.com/trexolab-solution/notiq/releases/latest">
-        <svg class="i os-ic" aria-hidden="true"><use href="#i-terminal"/></svg>
-        <span class="os-name">Linux</span><span class="os-sub">AppImage, .deb and .rpm</span>
-        <span class="os-go"><span class="os-you">Your system</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
-      </a></li>
-      <li><a class="os" data-os="android" href="https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk">
-        <svg class="i os-ic" aria-hidden="true"><use href="#i-phone"/></svg>
-        <span class="os-name">Android</span><span class="os-sub">APK, 64-bit: view and copy your synced vault</span>
-        <span class="os-go"><span class="os-you">Your system</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
-      </a></li>
+      <li><a class="os" data-os="windows" href="https://github.com/trexolab-solution/notiq/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-windows"/></svg><span class="os-name">Windows</span><span class="os-sub">.exe and .msi installers</span><span class="os-you">Your system</span></a></li>
+      <li><a class="os" data-os="linux" href="https://github.com/trexolab-solution/notiq/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg><span class="os-name">Linux</span><span class="os-sub">AppImage, .deb and .rpm</span><span class="os-you">Your system</span></a></li>
+      <li><a class="os" data-os="android" href="https://github.com/trexolab-solution/notiq/releases/download/android/Notiq-android.apk"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span class="os-name">Android</span><span class="os-sub">APK, 64-bit, needs Vault Sync</span><span class="os-you">Your system</span></a></li>
+      <li><a class="os" data-os="macos" href="https://github.com/trexolab-solution/notiq#build-from-source"><svg class="i" aria-hidden="true"><use href="#i-command"/></svg><span class="os-name">macOS</span><span class="os-sub">No installer: build from source</span><span class="os-you">Your system</span></a></li>
     </ul>
+    <p><a href="https://github.com/trexolab-solution/notiq/releases/latest">All builds and release notes</a> · <a href="guide.html#phone">Phone setup and QR code</a></p>
   </div>
 </section>
-
 </main>
 
 <footer class="site-foot sealed-field">
   <div class="container foot-in">
-    <a class="brand" href="#top"><img src="logo.png" alt="" width="24" height="24"><span>Notiq</span></a>
+    <a class="brand" href="./"><img src="logo.png" alt="" width="24" height="24"><span>Notiq</span></a>
     <nav aria-label="Footer">
       <a href="guide.html">Guide</a>
-      <a href="#faq">FAQ</a>
       <a href="privacy.html">Privacy policy</a>
       <a href="extension-privacy.html">Extension privacy policy</a>
       <a href="https://github.com/trexolab-solution/notiq">Source on GitHub</a>
@@ -1096,7 +479,6 @@ nothing to commit, working tree clean
     <p class="foot-note">This site sets no cookies and loads nothing from third parties.</p>
   </div>
 </footer>
-
 <script src="site.js" defer></script>
 </body>
 </html>
