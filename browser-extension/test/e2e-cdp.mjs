@@ -254,6 +254,8 @@ try {
   if (!swTarget) throw new Error("Extension service worker not found (was the extension loaded?)");
   ({ sessionId: sw } = await cdp("Target.attachToTarget", { targetId: swTarget.targetId, flatten: true }));
   await cdp("Runtime.enable", {}, sw);
+  // The worker is listed before Chrome has set up its extension APIs; asking at once can find no `chrome.runtime`.
+  await waitFor(() => SW("!!globalThis.chrome?.runtime?.getManifest"));
   const manifest = await SW("chrome.runtime.getManifest()");
   check("manifest version as in manifest.json, with storage permission and all-frames content script (same-site gated)",
     manifest.version === EXT_VERSION && manifest.permissions.includes("storage") && manifest.content_scripts[0].all_frames === true &&
