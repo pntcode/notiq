@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { inspect } from './browser.mjs'
-import { pages, site, systems } from '../src/content.js'
+import { pages, site, systems, version, release } from '../src/content.js'
 
 const issues = []
 await mkdir('.review', { recursive: true })
@@ -35,6 +35,9 @@ await inspect(async (browser, url) => {
   const routes = new Map()
   const links = []
   const sitemap = await readFile('dist/sitemap.xml', 'utf8')
+  for (const file of ['404.html', 'google402c36c1224b97a4.html', '.nojekyll', 'notiq-demo.gif']) {
+    assert.deepEqual(await readFile('dist/' + file), await readFile('../docs/' + file))
+  }
   for (const [key, meta] of Object.entries(pages)) {
     await visit(meta.path)
     assert.equal(await page.title(), meta.title)
@@ -47,6 +50,25 @@ await inspect(async (browser, url) => {
     assert.ok(sitemap.includes('<loc>' + site + meta.path + '</loc>'))
     const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
     assert.ok(schema['@graph'].length >= 2)
+    if (key === 'home') {
+      const software = schema['@graph'].find((node) => node['@type'] === 'SoftwareApplication')
+      assert.equal(software.softwareVersion, version)
+      assert.equal(await page.locator('.pitch .release').getAttribute('href'), release)
+      const badges = await page.locator('a.release').allTextContents()
+      assert.equal(badges.length, 2)
+      for (const badge of badges) assert.ok(badge.includes('v' + version))
+      for (const [id, os] of Object.entries(systems)) {
+        const hrefs = await page
+          .locator('.platform.' + id + ' .files a')
+          .evaluateAll((items) => items.map((item) => item.href))
+        for (const [, , href] of os.files) assert.ok(hrefs.includes(href))
+      }
+    } else if (key === 'guide') {
+      assert.equal(
+        await page.locator('#phone .g-link a').getAttribute('href'),
+        systems.android.files[0][2],
+      )
+    }
     const ids = await page.locator('[id]').evaluateAll((nodes) => nodes.map((el) => el.id))
     assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs on ' + key)
     routes.set(url + meta.path, ids)
@@ -134,9 +156,12 @@ await inspect(async (browser, url) => {
   )
 
   for (const width of [390, 1440]) {
+    // Each motion check needs a fresh page, not a same-document change from #vault.
+    await page.goto('about:blank')
     await resize(width, 844)
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await visit()
+    await page.waitForSelector('.safe-track.pinned')
     assert.equal(await page.locator('.book .leaf').count(), 5)
     assert.equal(
       await page.locator('.book').evaluate((el) => getComputedStyle(el).animationName),
@@ -146,8 +171,12 @@ await inspect(async (browser, url) => {
       document.getElementById('security').scrollIntoView({ behavior: 'instant' }),
     )
     await page.waitForFunction(() => document.querySelector('.art').classList.contains('out-of-view'))
-    await page.waitForFunction(
-      () => document.querySelector('.security-list').getAnimations({ subtree: true }).length > 0,
+    // Check the actual scanner while visible, independent of the short text entrance.
+    await page.waitForFunction(() =>
+      document
+        .querySelector('.safe-track.awake .scan')
+        ?.getAnimations()
+        .some((animation) => animation.animationName === 'scan-rows'),
     )
     const vault = page.locator('.safe-track')
     await vault.evaluate((el) => document.fonts.ready)

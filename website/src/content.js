@@ -1,30 +1,32 @@
+import desktop from './release.json' with { type: 'json' }
+
 export const site = 'https://trexolab-solution.github.io/notiq/'
 export const github = 'https://github.com/trexolab-solution/notiq'
-export const version = '0.36.2'
+export const { version } = desktop
 export const release = github + '/releases/tag/v' + version
-const binaries = github + '/releases/download/v' + version + '/Notiq'
+const { downloads } = desktop
 export const systems = {
   windows: {
     name: 'Windows',
     detail: '64-bit desktop',
     files: [
-      ['Windows installer', '.exe', binaries + '_' + version + '_x64-setup.exe'],
-      ['Windows MSI', '.msi', binaries + '_' + version + '_x64_en-US.msi'],
+      ['Windows installer', '.exe', downloads.exe],
+      ['Windows MSI', '.msi', downloads.msi],
     ],
   },
   linux: {
     name: 'Linux',
     detail: '64-bit desktop',
     files: [
-      ['AppImage', '.AppImage', binaries + '_' + version + '_amd64.AppImage'],
-      ['Debian / Ubuntu', '.deb', binaries + '_' + version + '_amd64.deb'],
-      ['Fedora / RHEL', '.rpm', binaries + '-' + version + '-1.x86_64.rpm'],
+      ['AppImage', '.AppImage', downloads.appImage],
+      ['Debian / Ubuntu', '.deb', downloads.deb],
+      ['Fedora / RHEL', '.rpm', downloads.rpm],
     ],
   },
   android: {
     name: 'Android',
     detail: 'Vault companion · ARM64',
-    files: [['Android companion', '.apk', binaries + '_' + version + '_android-arm64.apk']],
+    files: [['Android companion', '.apk', github + '/releases/download/android/Notiq-android.apk']],
   },
   macos: { name: 'macOS', detail: 'Build from source', files: [] },
 }

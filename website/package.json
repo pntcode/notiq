@@ -7,7 +7,8 @@
     "dev": "node scripts/prepare.mjs && vite",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
-    "test": "node scripts/check.mjs",
+    "test": "node --test scripts/release.test.mjs && node scripts/check.mjs",
+    "sync:release": "node scripts/sync-release.mjs",
     "card": "node scripts/card.mjs",
     "format": "prettier --write src/*.jsx src/*.js src/*.css scripts/*.mjs vite.config.js"
   },
